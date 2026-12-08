@@ -261,7 +261,7 @@
 
 <script>
 
-const API_BASE = `${window.location.protocol}//${window.location.hostname}:5000`;
+const API_BASE = "/live";
 
 const DEVICE_MACS = Object.freeze({
     router: "E8-04-62-DD-DD-10",
@@ -342,7 +342,7 @@ async function docJSON(file) {
 
         const response =
             await fetch(
-                "./data/" +
+                "/live/data/" +
                 file +
                 "?t=" +
                 Date.now(),
@@ -703,7 +703,7 @@ setInterval(
         const timeout = setTimeout(() => controller.abort(), 4500);
 
         try {
-            const response = await fetch("./data/alerts.json", {
+            const response = await fetch("/live/data/alerts.json", {
                 cache: "no-store",
                 signal: controller.signal
             });
