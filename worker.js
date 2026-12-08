@@ -12,16 +12,23 @@ function pick(value, fields) {
 const jsonViews = new Map([
   ["/data/router_data.json", (data) => ({
     Router: "Cisco 1841",
-    ...pick(data, ["Uptime"]),
+    ...pick(data, ["Uptime", "ManagementIP"]),
     Interfaces: (data.Interfaces ?? []).map((port) => pick(port, portFields)),
   })],
   ["/data/switch_data.json", (data) => ({
     value: (data.value ?? []).map((port) => pick(port, portFields)),
   })],
   ["/data/b1_data.json", (data) => ({
-    ...pick(data, ["status"]),
+    ...pick(data, ["status", "ip"]),
     system: pick(data.system, ["cpu_usage_percent", "ram_used_percent", "disk_used_percent"]),
-    cpu: pick(data.cpu, ["cpu_usage_percent"]),
+    cpu: pick(data.cpu, ["cpu_usage_percent"]), processes: {
+  top_processes: Array.isArray(data.processes?.top_processes)
+    ? data.processes.top_processes.slice(0, 10).map((p) =>
+        pick(p, ["pid", "name", "cpu_percent", "memory_percent"])
+      )
+    : [],
+},
+    
     network: pick(data.network, ["upload_mbps", "download_mbps"]),
     temperature: pick(data.temperature, ["core_average_c", "cpu_package_c"]),
   })],
