@@ -738,18 +738,6 @@
         </ul>
     </section>
 
-
-
-
-       //  TOP PROCESSES
-    for (const p of processes) {
-  const row = tbody.insertRow();
-  for (const field of ["pid", "name", "cpu_percent", "memory_percent"]) {
-    row.insertCell().textContent = p[field] ?? "-";
-  }
-}
-         
-
     <div class="card">
 
         <h2>
