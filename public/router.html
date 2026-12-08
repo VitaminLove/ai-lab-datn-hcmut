@@ -746,8 +746,7 @@ const ROUTER_MAC = "E8-04-62-DD-DD-10";
 let routerSyncedTime = "-";
 
 
-const API_BASE =
-    `${window.location.protocol}//${window.location.hostname}:5000`;
+const API_BASE = "/live";
 
 
 /*
@@ -969,7 +968,7 @@ async function docRouterJSON() {
         const response =
             await fetch(
 
-                "./data/router_data.json?t=" +
+                "/live/data/router_data.json?t=" +
                 Date.now(),
 
                 {
@@ -2144,7 +2143,7 @@ initializeHistory();
         const timeout = setTimeout(() => controller.abort(), 4500);
 
         try {
-            const response = await fetch("./data/alerts.json", {
+            const response = await fetch("/live/data//alerts.json", {
                 cache: "no-store",
                 signal: controller.signal
             });
@@ -2215,8 +2214,7 @@ initializeHistory();
     const minutes = 5;
     const windowMs = minutes * 60 * 1000;
     const url = new URL(window.location.origin);
-    url.port = "5000";
-    url.pathname = `/api/history/network-resources/${section.dataset.resourceDevice}`;
+    url.pathname = `/live/api/history/network-resources/${section.dataset.resourceDevice}`;
     url.searchParams.set("minutes", minutes);
 
     const formatter = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
