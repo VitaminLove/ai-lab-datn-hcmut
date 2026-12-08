@@ -286,7 +286,7 @@ function layPorts(data) {
 }
 async function docJSON() {
     try {
-        const response = await fetch(`/live/data//switch_data.json?t=${Date.now()}`, { cache: "no-store" });
+        const response = await fetch(`/live/data/switch_data.json?t=${Date.now()}`, { cache: "no-store" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         const modified = response.headers.get("Last-Modified");
