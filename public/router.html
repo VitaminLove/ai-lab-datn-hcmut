@@ -2143,7 +2143,7 @@ initializeHistory();
         const timeout = setTimeout(() => controller.abort(), 4500);
 
         try {
-            const response = await fetch("/live/data//alerts.json", {
+            const response = await fetch("/live/data/alerts.json", {
                 cache: "no-store",
                 signal: controller.signal
             });
