@@ -1,0 +1,3381 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Laptop B1 - AI LAB MANAGER</title>
+
+
+    <!-- ==========================================
+         CHART.JS
+         ========================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+    <style>
+
+        /* ==========================================
+           GLOBAL
+           ========================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            margin: 0;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background: #f3f5f8;
+
+            color: #172232;
+        }
+
+
+        /* ==========================================
+           HEADER
+           ========================================== */
+
+        header {
+
+            background: #172232;
+
+            color: white;
+
+            padding: 24px 40px;
+        }
+
+
+        header h1 {
+
+            margin: 0;
+
+            font-size: 32px;
+        }
+
+
+        header p {
+
+            margin:
+
+                8px
+                0
+                0
+                0;
+
+            color: #d7dee8;
+        }
+
+
+        /* ==========================================
+           CONTAINER
+           ========================================== */
+
+        .container {
+
+            max-width: 1800px;
+
+            margin: auto;
+
+            padding: 30px;
+        }
+
+
+        /* ==========================================
+           BACK BUTTON
+           ========================================== */
+
+        .back-btn {
+
+            display: inline-block;
+
+            margin-bottom: 20px;
+
+            padding: 11px 17px;
+
+            border-radius: 8px;
+
+            background: #172232;
+
+            color: white;
+
+            text-decoration: none;
+
+            font-weight: 600;
+        }
+
+
+        .back-btn:hover {
+
+            opacity: 0.9;
+        }
+
+
+        /* ==========================================
+           CARD
+           ========================================== */
+
+        .card {
+
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 14px;
+
+            box-shadow:
+                0 3px 12px
+                rgba(0, 0, 0, 0.07);
+
+            margin-bottom: 24px;
+        }
+
+
+        .card h2 {
+
+            margin-top: 0;
+
+            font-size: 25px;
+        }
+
+
+        /* ==========================================
+           STATUS
+           ========================================== */
+
+        .online {
+
+            color: green;
+
+            font-weight: bold;
+        }
+
+
+        .offline {
+
+            color: red;
+
+            font-weight: bold;
+        }
+
+
+        .warning {
+
+            color: #d97706;
+
+            font-weight: bold;
+        }
+
+
+        .small {
+
+            color: #6f7c8d;
+
+            font-size: 13px;
+
+            line-height: 1.7;
+        }
+
+
+        /* ==========================================
+           CURRENT SUMMARY
+           ========================================== */
+
+        .summary {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    auto-fit,
+                    minmax(180px, 1fr)
+                );
+
+            gap: 15px;
+
+            margin-top: 20px;
+        }
+
+
+        .summary-box {
+
+            background: #f6f8fa;
+
+            border-radius: 10px;
+
+            padding: 18px;
+
+            min-height: 100px;
+        }
+
+
+        .summary-label {
+
+            font-size: 14px;
+
+            color: #667085;
+
+            font-weight: 600;
+        }
+
+
+        .value {
+
+            font-size: 23px;
+
+            font-weight: bold;
+
+            margin-top: 9px;
+        }
+
+
+        /* ==========================================
+           TABLE
+           ========================================== */
+
+        .table-wrapper {
+
+            overflow-x: auto;
+        }
+
+
+        table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+        }
+
+
+        th,
+        td {
+
+            padding: 12px;
+
+            border-bottom:
+                1px solid #ddd;
+
+            text-align: left;
+
+            white-space: nowrap;
+        }
+
+
+        th {
+
+            background: #eef1f5;
+        }
+
+
+        tbody tr:hover {
+
+            background: #f8fafc;
+        }
+
+
+        /* ==========================================
+           HISTORY HEADER
+           ========================================== */
+
+        .history-header {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items: center;
+
+            gap: 15px;
+
+            flex-wrap: wrap;
+
+            margin-bottom: 20px;
+        }
+
+
+        .history-header h2 {
+
+            margin: 0;
+        }
+
+
+        .history-status {
+
+            color: #667085;
+
+            font-size: 14px;
+        }
+
+
+        .history-status.error {
+
+            color: #dc2626;
+
+            font-weight: 600;
+        }
+
+
+        /* ==========================================
+           HISTORY INFO BOXES
+           ========================================== */
+
+        .history-info {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    auto-fit,
+                    minmax(180px, 1fr)
+                );
+
+            gap: 14px;
+
+            margin-bottom: 24px;
+        }
+
+
+        .history-info-box {
+
+            background: #f6f8fa;
+
+            border-radius: 10px;
+
+            padding: 15px;
+        }
+
+
+        .history-info-box .label {
+
+            color: #667085;
+
+            font-size: 13px;
+        }
+
+
+        .history-info-box .history-value {
+
+            margin-top: 7px;
+
+            font-weight: bold;
+
+            font-size: 18px;
+        }
+
+
+        /* ==========================================
+           CHART LAYOUT
+           ========================================== */
+
+        .chart-grid {
+
+            display: grid;
+
+            grid-template-columns: 1fr;
+
+            gap: 24px;
+        }
+
+
+        .chart-grid-two {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    2,
+                    minmax(0, 1fr)
+                );
+
+            gap: 24px;
+        }
+
+
+        .chart-card {
+
+            border:
+
+                1px solid
+                #e5e7eb;
+
+            border-radius: 12px;
+
+            padding: 20px;
+
+            background: #ffffff;
+        }
+
+
+        .chart-card h3 {
+
+            margin:
+
+                0
+                0
+                6px
+                0;
+
+            font-size: 19px;
+        }
+
+
+        .chart-description {
+
+            margin:
+
+                0
+                0
+                18px
+                0;
+
+            color: #667085;
+
+            font-size: 13px;
+        }
+
+
+        .chart-box {
+
+            position: relative;
+
+            height: 310px;
+
+            width: 100%;
+        }
+
+
+        /* ==========================================
+           RESPONSIVE
+           ========================================== */
+
+        @media (
+            max-width: 1000px
+        ) {
+
+            .chart-grid-two {
+
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        @media (
+            max-width: 700px
+        ) {
+
+            header {
+
+                padding: 20px;
+            }
+
+
+            .container {
+
+                padding: 18px;
+            }
+
+
+            .card {
+
+                padding: 18px;
+            }
+
+
+            .chart-box {
+
+                height: 260px;
+            }
+        }
+
+
+        .device-alert-panel h2 {
+            margin: 0 0 14px;
+        }
+
+        .device-alert-list {
+            display: grid;
+            gap: 8px;
+            max-height: 19rem;
+            overflow: auto;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .device-alert-item {
+            min-width: 0;
+            padding: 9px 11px;
+            border-left: 4px solid #7e8da1;
+            border-radius: 6px;
+            background: #f6f8fa;
+            color: #263548;
+            font-size: 14px;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+
+        .device-alert-item--danger {
+            border-left-color: #c82535;
+            background: #fff3f4;
+        }
+
+        .device-alert-item--warning {
+            border-left-color: #b9660b;
+            background: #fff7e8;
+        }
+
+        .device-alert-item--ok {
+            border-left-color: #25834b;
+        }
+
+        .device-alert-value {
+            display: block;
+            margin-top: 3px;
+            color: #42546a;
+            font-size: 12px;
+        }
+
+        @media (max-width: 760px) {
+            .chart-grid,
+            .chart-grid-two {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .chart-box canvas {
+                max-width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+
+
+<body>
+
+
+<!-- ==========================================
+     HEADER
+     ========================================== -->
+
+<header>
+
+    <h1>
+        Laptop B1
+    </h1>
+
+    <p>
+        Giám sát máy trạm qua MCP
+    </p>
+
+</header>
+
+
+
+<!-- ==========================================
+     MAIN
+     ========================================== -->
+
+<div class="container">
+
+
+    <!-- ======================================
+         BACK
+         ====================================== -->
+
+    <a
+        class="back-btn"
+        href="index.html"
+    >
+
+        ← Quay lại Tổng quan
+
+    </a>
+
+
+
+    <!-- ======================================
+         DEVICE INFORMATION
+         ====================================== -->
+
+    <div class="card">
+        <h2>
+            Thông tin thiết bị
+        </h2>
+
+
+        <div id="deviceStatus">
+
+            Đang tải...
+
+        </div>
+
+
+        <div id="deviceInfo"></div>
+
+
+        <div class="summary">
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    CPU
+                </div>
+
+                <div
+                    class="value"
+                    id="cpu"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    RAM
+                </div>
+
+                <div
+                    class="value"
+                    id="ram"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    Disk
+                </div>
+
+                <div
+                    class="value"
+                    id="disk"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    Temperature
+                </div>
+
+                <div
+                    class="value"
+                    id="temperature"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    Download
+                </div>
+
+                <div
+                    class="value"
+                    id="download"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    Upload
+                </div>
+
+                <div
+                    class="value"
+                    id="upload"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+        </div>
+    </div>
+
+    <section class="card device-alert-panel" data-alert-device="b1"
+             aria-labelledby="b1-alerts-title">
+        <h2 id="b1-alerts-title">Cảnh báo</h2>
+        <ul class="device-alert-list" aria-live="polite"
+            aria-labelledby="b1-alerts-title">
+            <li class="device-alert-item">Đang tải cảnh báo…</li>
+        </ul>
+    </section>
+
+
+
+    <!-- ======================================
+         TOP PROCESSES
+         ====================================== -->
+
+    <div class="card">
+
+        <h2>
+            Top Processes
+        </h2>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            PID
+                        </th>
+
+                        <th>
+                            Name
+                        </th>
+
+                        <th>
+                            CPU %
+                        </th>
+
+                        <th>
+                            Memory %
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="processes">
+
+                    <tr>
+
+                        <td colspan="4">
+
+                            Đang tải...
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ======================================
+         HISTORY
+         ====================================== -->
+
+    <div class="card">
+
+
+        <div class="history-header">
+
+
+            <div>
+
+                <h2>
+                    Lịch sử Laptop B1
+                </h2>
+
+                <div class="small">
+
+                    Dữ liệu được đọc từ
+                    SQLite thông qua
+                    Backend API.
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="historyStatus"
+                class="history-status"
+            >
+
+                Đang tải dữ liệu lịch sử...
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- ==================================
+             HISTORY SUMMARY
+             ================================== -->
+
+        <div class="history-info">
+
+
+            <div class="history-info-box">
+
+                <div class="label">
+                    Số mẫu đang hiển thị
+                </div>
+
+                <div
+                    class="history-value"
+                    id="historySampleCount"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="history-info-box">
+
+                <div class="label">
+                    Mẫu mới nhất
+                </div>
+
+                <div
+                    class="history-value"
+                    id="historyLatestTime"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="history-info-box">
+
+                <div class="label">
+                    CPU mới nhất
+                </div>
+
+                <div
+                    class="history-value"
+                    id="historyCpu"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="history-info-box">
+
+                <div class="label">
+                    RAM mới nhất
+                </div>
+
+                <div
+                    class="history-value"
+                    id="historyRam"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="history-info-box">
+
+                <div class="label">
+                    Nhiệt độ mới nhất
+                </div>
+
+                <div
+                    class="history-value"
+                    id="historyTemp"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- ==================================
+             CPU + RAM
+             ================================== -->
+
+        <div class="chart-grid">
+
+
+            <div class="chart-card" id="chart-cpu-ram">
+
+                <h3>
+                    CPU và RAM
+                </h3>
+
+                <p class="chart-description">
+
+                    Theo dõi mức sử dụng
+                    CPU và RAM của Laptop B1
+                    theo thời gian.
+
+                </p>
+
+
+                <div class="chart-box">
+
+                    <canvas
+                        id="cpuRamChart"
+                    ></canvas>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==============================
+                 TEMPERATURE + NETWORK
+                 ============================== -->
+
+            <div class="chart-grid-two">
+
+
+                <div class="chart-card" id="chart-temperature">
+
+                    <h3>
+                        Nhiệt độ CPU
+                    </h3>
+
+                    <p class="chart-description">
+
+                        Core Max,
+                        Core Average và
+                        CPU Package.
+
+                    </p>
+
+
+                    <div class="chart-box">
+
+                        <canvas
+                            id="temperatureChart"
+                        ></canvas>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="chart-card" id="chart-traffic">
+
+                    <h3>
+                        Lưu lượng mạng
+                    </h3>
+
+                    <p class="chart-description">
+
+                        Upload và Download
+                        theo đơn vị Mbps.
+
+                    </p>
+
+
+                    <div class="chart-box">
+
+                        <canvas
+                            id="networkChart"
+                        ></canvas>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- ==============================
+                 DISK
+                 ============================== -->
+
+            <div class="chart-card" id="chart-disk">
+
+                <h3>
+                    Dung lượng ổ đĩa
+                </h3>
+
+                <p class="chart-description">
+
+                    Theo dõi phần trăm
+                    dung lượng ổ đĩa
+                    đã sử dụng.
+
+                </p>
+
+
+                <div class="chart-box">
+
+                    <canvas
+                        id="diskChart"
+                    ></canvas>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+<style>
+    #b1-packets .capture-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0; }
+    #b1-packets .capture-toolbar button {
+        border:1px solid #b9c7d6; border-radius:7px; padding:7px 12px; background:#fff;
+        color:#18283c; font:inherit; font-weight:600; cursor:pointer;
+    }
+    #b1-packets .capture-toolbar label { display:flex; align-items:center; gap:8px; margin:0 6px; font-weight:600; }
+    #b1-packets .capture-toolbar select {
+        padding:6px 10px; border:1px solid #b9c7d6; border-radius:7px; background:#fff; color:#18283c; font:inherit;
+    }
+    #b1-packets .capture-toolbar button[disabled] { opacity:.55; cursor:default; }
+    #b1-packets .capture-toolbar [data-capture-start]:not([disabled]) { background:#13558a; color:#fff; }
+    #b1-packets .capture-toolbar [data-capture-stop]:not([disabled]) { color:#912831; }
+    #b1-packets .capture-window { margin:10px 0; color:#526478; }
+    #b1-packets .capture-table { overflow:auto; height:400px; border:1px solid #dce4ed; border-radius:8px; }
+    #b1-packets table { width:100%; min-width:960px; margin:0; table-layout:fixed; border-collapse:separate; border-spacing:0; }
+    #b1-packets th { position:sticky; top:0; background:#edf2f7; white-space:nowrap; }
+    #b1-packets tr[data-packet] { cursor:pointer; }
+    #b1-packets tr[data-selected] { background:#dcecff; }
+    #b1-packets tr[data-packet] td {
+        box-sizing:border-box; height:30px; padding:0 9px;
+        border-bottom:1px solid #e8edf3; line-height:29px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    #b1-packets .capture-spacer td { box-sizing:border-box; padding:0; border:0; }
+    #b1-packets .capture-time {
+        border:0; padding:0; background:transparent; color:#16497d; font:inherit;
+        line-height:inherit; cursor:pointer; text-decoration:underline;
+    }
+    #b1-packets .capture-rx { color:#005845; font-weight:600; }
+    #b1-packets .capture-tx { color:#164682; font-weight:600; }
+    #b1-packets .capture-detail { padding:10px 14px; margin-bottom:10px; background:#f2f6fa; border-radius:8px; }
+    #b1-packets .capture-detail h3 { margin:0 0 6px; }
+    #b1-packets .capture-detail p { margin:4px 0; }
+    #b1-packets .capture-detail pre { margin:6px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+    #b1-packets [hidden] { display:none; }
+</style>
+
+<section class="card" id="b1-packets" aria-labelledby="b1-packets-title">
+    <h2 id="b1-packets-title">Gói tin vào / ra Laptop B1 · 5 phút</h2>
+    <div class="capture-toolbar">
+        <button type="button" data-capture-start disabled>Bắt đầu</button>
+        <button type="button" data-capture-stop disabled>Dừng</button>
+        <label>Giao thức
+            <select data-capture-protocol>
+                <option value="">Tất cả</option>
+                <option value="HTTP">HTTP</option>
+                <option value="TLS">TLS</option>
+                <option value="TCP">TCP</option>
+                <option value="UDP">UDP</option>
+                <option value="ICMP">ICMP</option>
+            </select>
+        </label>
+        <span data-capture-state role="status">Đang đọc trạng thái B1…</span>
+    </div>
+    <p class="capture-window" data-capture-window></p>
+    <div class="capture-detail" data-capture-detail hidden>
+        <h3>Chi tiết gói đã chọn</h3>
+        <p data-capture-summary></p>
+        <p data-capture-data></p>
+        <pre data-capture-preview hidden></pre>
+        <pre data-capture-hex></pre>
+    </div>
+    <div class="capture-table" tabindex="0" data-capture-scroll aria-label="Cuộn để xem gói trong năm phút">
+        <table>
+            <colgroup><col style="width:14%"><col style="width:9%"><col style="width:15%"><col style="width:15%">
+                <col style="width:9%"><col style="width:9%"><col style="width:15%"><col style="width:14%"></colgroup>
+            <thead><tr>
+                <th scope="col">Thời gian</th><th scope="col">Chiều</th><th scope="col">Nguồn</th>
+                <th scope="col">Đích</th><th scope="col">Giao thức</th>
+                <th scope="col" title="Tổng số byte IPv4, gồm header và dữ liệu">Độ dài</th>
+                <th scope="col" title="Trạng thái HTTP hoặc cờ TCP">Phản hồi</th><th scope="col">Dữ liệu</th>
+            </tr></thead>
+            <tbody data-capture-rows></tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+(() => {
+    const panel = document.getElementById("b1-packets");
+    const find = selector => panel.querySelector(selector);
+    const start = find("[data-capture-start]");
+    const stop = find("[data-capture-stop]");
+    const protocol = find("[data-capture-protocol]");
+    const stateText = find("[data-capture-state]");
+    const rangeText = find("[data-capture-window]");
+    const viewport = find("[data-capture-scroll]");
+    const rows = find("[data-capture-rows]");
+    const detail = find("[data-capture-detail]");
+    const rowHeight = 30;
+    const step = 100;
+    const format = new Intl.DateTimeFormat("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", fractionalSecondDigits: 3,
+    });
+    let snapshot = null;
+    let selectedId = null;
+    let request = null;
+    let controlling = false;
+    let state = "";
+    let scrollTimer;
+
+    function controls(message) {
+        start.disabled = controlling || !state || ["running", "starting"].includes(state);
+        stop.disabled = controlling || !state || state === "paused";
+        stateText.textContent = message;
+    }
+
+    function endpoint(ip, port) {
+        return port == null ? ip : ip + ":" + port;
+    }
+
+    function domain(packet) {
+        const site = packet.website;
+        if (site?.source === "tls_sni") return site.host || "—";
+        if (site?.source === "tls_outer") return site.host ? site.host + " · SNI ngoài" : "ECH";
+        return "—";
+    }
+
+    function responseText(packet) {
+        const http = packet.http;
+        const message = http?.body ? "Nội dung HTTP" : http?.status || http?.method;
+        return [message, packet.info].filter(Boolean).join(" · ") || "—";
+    }
+
+    function payloadText(packet) {
+        const http = packet.http;
+        if (http) {
+            return [
+                http.host, http.filename, http.content_type,
+                Number.isFinite(http.content_length) ? http.content_length + " B nội dung" : "",
+                http.preview,
+            ].filter(Boolean).join(" · ") || "—";
+        }
+        const site = domain(packet);
+        if (site !== "—") return site;
+        if (packet.protocol === "TCP" && [packet.src_port, packet.dst_port].includes(445)) return "SMB · TCP/445";
+        return "—";
+    }
+
+    function select(row, packet) {
+        selectedId = packet.id;
+        for (const item of rows.rows) item.toggleAttribute("data-selected", item === row);
+        find("[data-capture-summary]").textContent = [
+            format.format(packet.time_ms), endpoint(packet.src, packet.src_port) + " → " + endpoint(packet.dst, packet.dst_port),
+            packet.application_protocol || packet.protocol, packet.length + " B IPv4", "TTL " + packet.ttl, responseText(packet),
+        ].filter(value => value && value !== "—").join(" · ");
+        find("[data-capture-data]").textContent = payloadText(packet);
+        const preview = find("[data-capture-preview]");
+        preview.textContent = packet.http?.preview || "";
+        preview.hidden = !preview.textContent;
+        find("[data-capture-hex]").textContent = packet.header_hex || "—";
+        detail.hidden = false;
+    }
+
+    function spacer(height) {
+        if (height <= 0) return;
+        const row = rows.insertRow();
+        row.className = "capture-spacer";
+        row.setAttribute("aria-hidden", "true");
+        const cell = row.insertCell();
+        cell.colSpan = 8;
+        cell.style.height = height + "px";
+    }
+
+    function render(data, oldScrollTop) {
+        rows.replaceChildren();
+        if (!data.total) {
+            const cell = rows.insertRow().insertCell();
+            cell.colSpan = 8;
+            cell.textContent = "Không thấy gói phù hợp trong khoảng 5 phút này.";
+            return;
+        }
+        spacer(data.offset * rowHeight);
+        for (const packet of data.packets) {
+            const row = rows.insertRow();
+            row.dataset.packet = packet.id;
+            row.toggleAttribute("data-selected", packet.id === selectedId);
+            const time = document.createElement("button");
+            time.type = "button";
+            time.className = "capture-time";
+            time.textContent = format.format(packet.time_ms);
+            row.insertCell().append(time);
+            const direction = row.insertCell();
+            direction.textContent = packet.direction === "RX" ? "RX · Nhận" : "TX · Gửi";
+            direction.className = packet.direction === "RX" ? "capture-rx" : "capture-tx";
+            for (const value of [endpoint(packet.src, packet.src_port), endpoint(packet.dst, packet.dst_port),
+                packet.application_protocol || packet.protocol, packet.length + " B", responseText(packet), payloadText(packet)]) {
+                const cell = row.insertCell();
+                cell.textContent = value;
+                cell.title = value;
+            }
+            row.addEventListener("click", () => select(row, packet));
+        }
+        spacer((data.total - data.offset - data.packets.length) * rowHeight);
+        viewport.scrollTop = oldScrollTop;
+    }
+
+    function visibleOffset() {
+        const lastChunk = Math.floor(Math.max(0, (snapshot?.total || 1) - 1) / step) * step;
+        return Math.min(lastChunk, Math.floor(viewport.scrollTop / rowHeight / step) * step);
+    }
+
+    async function load(fresh = false) {
+        const offset = fresh ? 0 : visibleOffset();
+        if (!fresh && snapshot?.offset === offset) return;
+        if (request?.offset === offset) return;
+        request?.controller.abort();
+        const active = {offset, controller: new AbortController()};
+        request = active;
+        const timer = setTimeout(() => active.controller.abort(), 10000);
+        const query = new URLSearchParams({
+            offset, end_ms: fresh ? 0 : snapshot?.end_ms || 0,
+            watermark: fresh ? 0 : snapshot?.watermark || 0,
+            protocol: protocol.value,
+        });
+        try {
+            const result = await fetch(API_BASE + "/api/packets/b1/recent?" + query, {
+                cache: "no-store", signal: active.controller.signal,
+            });
+            const data = await result.json();
+            if (!result.ok) throw new Error(typeof data.detail === "string" ? data.detail : "HTTP " + result.status);
+            if (request !== active) return;
+            if (fresh && snapshot && viewport.scrollTop >= rowHeight) {
+                request = null;
+                return load();
+            }
+            if (offset && !data.packets.length) {
+                request = null;
+                viewport.scrollTop = 0;
+                return load(true);
+            }
+            snapshot = data;
+            state = data.capture_state;
+            const labels = {running: "Đang bắt gói", paused: "Đã dừng bắt gói",
+                starting: "Đang mở card Ethernet…", error: "Lỗi bắt gói"};
+            controls([labels[state], data.capture_error].filter(Boolean).join(" · "));
+            rangeText.textContent = [
+                format.format(data.start_ms) + " → " + format.format(data.end_ms),
+                data.total.toLocaleString("vi-VN") + " gói đã lưu",
+                data.archive_error,
+                data.limited || data.missed ? "Bộ ghi đã bỏ qua một số gói." : "",
+            ].filter(Boolean).join(" · ");
+            render(data, fresh ? 0 : viewport.scrollTop);
+        } catch (error) {
+            if (request === active) controls(error.name === "AbortError" ? "Hết thời gian đọc dữ liệu." : error.message);
+        } finally {
+            clearTimeout(timer);
+            if (request === active) request = null;
+        }
+    }
+
+    async function control(action) {
+        if (controlling) return;
+        controlling = true;
+        controls("Đang gửi lệnh đến B1…");
+        request?.controller.abort();
+        request = null;
+        try {
+            const result = await fetch(API_BASE + "/api/packets/b1/capture?action=" + action, {method: "POST"});
+            const data = await result.json();
+            if (!result.ok) throw new Error(typeof data.detail === "string" ? data.detail : "HTTP " + result.status);
+            state = data.capture_state;
+            viewport.scrollTop = 0;
+            await load(true);
+        } catch (error) {
+            stateText.textContent = error.message;
+        } finally {
+            controlling = false;
+            controls(stateText.textContent);
+        }
+    }
+
+    protocol.addEventListener("change", () => {
+        request?.controller.abort();
+        request = null;
+        snapshot = null;
+        selectedId = null;
+        detail.hidden = true;
+        rows.replaceChildren();
+        viewport.scrollTop = 0;
+        load(true);
+    });
+    start.addEventListener("click", () => control("start"));
+    stop.addEventListener("click", () => control("stop"));
+    viewport.addEventListener("scroll", () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+            if (!controlling && snapshot) load();
+        }, 70);
+    });
+    window.addEventListener("DOMContentLoaded", () => {
+        load(true);
+        setInterval(() => {
+            if (!controlling && !request && viewport.scrollTop < rowHeight && !document.hidden) load(true);
+        }, 4000);
+    });
+})();
+</script>
+</div>
+
+
+
+<script>
+
+
+/* ==========================================
+   CONFIG
+   ========================================== */
+
+const B1_MAC = "30-D0-42-34-E8-28";
+
+let b1SyncedTime = "-";
+
+
+/*
+Dashboard IIS:
+
+http://192.168.10.10/AI-LAB/b1.html
+
+FastAPI:
+
+http://192.168.10.10:5000
+*/
+
+
+const API_BASE =
+    `${window.location.protocol}//${window.location.hostname}:5000`;
+
+
+/*
+Database hien tai luu
+1 mau moi 5 giay.
+
+60 mau =
+khoang 5 phut lich su.
+*/
+
+
+const requestedHistoryLimit = Number(new URLSearchParams(window.location.search).get("ai_limit"));
+const HISTORY_LIMIT = [60, 180, 360, 720].includes(requestedHistoryLimit) ? requestedHistoryLimit : 60;
+
+
+/*
+Realtime JSON:
+refresh moi 5 giay.
+*/
+
+
+const CURRENT_REFRESH_MS = 5000;
+
+
+/*
+Database:
+co mau moi 5 giay.
+
+Khong can goi API moi 1 giay.
+*/
+
+
+const HISTORY_REFRESH_MS = 5000;
+
+
+
+/* ==========================================
+   CHART OBJECTS
+   ========================================== */
+
+
+let cpuRamChart = null;
+
+let temperatureChart = null;
+
+let networkChart = null;
+
+let diskChart = null;
+
+
+
+/* ==========================================
+   VIETNAM TIME FOR CURRENT JSON
+   ========================================== */
+
+
+function gioVietNam(timestamp) {
+
+    if (
+        timestamp === null ||
+        timestamp === undefined ||
+        !Number.isFinite(timestamp)
+    ) {
+
+        return "Không xác định";
+    }
+
+
+    return new Date(
+        timestamp
+    ).toLocaleString(
+
+        "vi-VN",
+
+        {
+
+            timeZone:
+                "Asia/Ho_Chi_Minh",
+
+            hour12: false,
+
+            day: "2-digit",
+
+            month: "2-digit",
+
+            year: "numeric",
+
+            hour: "2-digit",
+
+            minute: "2-digit",
+
+            second: "2-digit"
+
+        }
+
+    );
+}
+
+
+
+/* ==========================================
+   FORMAT DATABASE TIME
+   ========================================== */
+
+
+function formatHistoryDateTime(
+    value
+) {
+
+    if (!value) {
+
+        return "-";
+    }
+
+
+    /*
+    SQLite dang luu:
+
+    2026-11-20 15:57:36
+
+    Day la gio Viet Nam san,
+    nen khong can doi timezone nua.
+    */
+
+
+    const parts =
+        value.split(" ");
+
+
+    if (
+        parts.length !== 2
+    ) {
+
+        return value;
+    }
+
+
+    const datePart =
+        parts[0].split("-");
+
+
+    if (
+        datePart.length !== 3
+    ) {
+
+        return value;
+    }
+
+
+    return (
+        datePart[2] +
+        "/" +
+        datePart[1] +
+        "/" +
+        datePart[0] +
+        " " +
+        parts[1]
+    );
+}
+
+
+
+/* ==========================================
+   HISTORY CHART TIME LABEL
+   ========================================== */
+
+
+function formatHistoryTime(
+    value
+) {
+
+    if (!value) {
+
+        return "";
+    }
+
+
+    const parts =
+        value.split(" ");
+
+
+    if (
+        parts.length >= 2
+    ) {
+
+        return parts[1];
+    }
+
+
+    return value;
+}
+
+
+
+
+/* ==========================================
+   NUMBER HELPER
+   ========================================== */
+
+
+function so(
+    value,
+    digits = 1
+) {
+
+    const number =
+        Number(value);
+
+
+    if (
+        !Number.isFinite(number)
+    ) {
+
+        return "-";
+    }
+
+
+    return number.toFixed(
+        digits
+    );
+}
+
+
+
+/* ==========================================
+   LOAD CURRENT JSON
+   ========================================== */
+
+
+async function docJSON() {
+
+    try {
+
+
+        const response =
+            await fetch(
+
+                "./data/b1_data.json?t=" +
+                Date.now(),
+
+                {
+                    cache: "no-store"
+                }
+
+            );
+
+
+        if (
+            !response.ok
+        ) {
+
+            throw new Error(
+                "HTTP " +
+                response.status
+            );
+        }
+
+
+        const data =
+            await response.json();
+
+
+        const modified =
+            response.headers.get(
+                "Last-Modified"
+            );
+
+
+        const modifiedTime =
+            modified
+                ? Date.parse(
+                    modified
+                )
+                : NaN;
+
+
+        const age =
+            Number.isFinite(
+                modifiedTime
+            )
+
+                ? Math.max(
+                    0,
+
+                    (
+                        Date.now() -
+                        modifiedTime
+                    ) / 1000
+                )
+
+                : null;
+
+
+        return {
+
+            ok: true,
+
+            data: data,
+
+            age: age,
+
+            updatedAt:
+                Number.isFinite(
+                    modifiedTime
+                )
+
+                    ? modifiedTime
+
+                    : null
+
+        };
+
+
+    }
+    catch (
+        error
+    ) {
+
+
+        console.error(
+            "Loi doc b1_data.json:",
+            error
+        );
+
+
+        return {
+
+            ok: false,
+
+            data: null,
+
+            age: null,
+
+            updatedAt: null
+
+        };
+
+    }
+
+}
+
+
+
+/* ==========================================
+   UPDATE CURRENT DATA
+   ========================================== */
+
+
+async function capNhat() {
+
+
+    const result =
+        await docJSON();
+
+
+    const statusEl =
+        document.getElementById(
+            "deviceStatus"
+        );
+
+
+    /*
+    KHONG DOC DUOC JSON
+    */
+
+
+    if (
+        !result.ok
+    ) {
+
+        statusEl.innerHTML =
+
+            '<span class="offline">' +
+            '● OFFLINE' +
+            '</span>';
+
+        return;
+    }
+
+
+    const data =
+        result.data || {};
+
+
+    const dataStatus =
+        String(
+            data.status || ""
+        ).toUpperCase();
+
+
+    /*
+    OFFLINE:
+    - JSON cu hon 60 giay
+    - data.status khong ONLINE
+    */
+
+
+    if (
+
+        (
+            result.age !== null &&
+            result.age > 60
+        )
+
+        ||
+
+        dataStatus !== "ONLINE"
+
+    ) {
+
+
+        statusEl.innerHTML =
+
+            '<span class="offline">' +
+            '● OFFLINE' +
+            '</span>';
+
+
+    }
+
+    /*
+    OFFLINE:
+    15 - 60 GIAY
+    */
+
+    else if (
+
+        result.age !== null &&
+        result.age > 15
+
+    ) {
+
+
+        statusEl.innerHTML =
+
+            '<span class="offline">' +
+            '● OFFLINE' +
+            '</span>';
+
+
+    }
+
+    /*
+    ONLINE
+    */
+
+    else {
+
+
+        statusEl.innerHTML =
+
+            '<span class="online">' +
+            '● ONLINE' +
+            '</span>';
+
+    }
+
+
+
+    /* ======================================
+       CURRENT SECTIONS
+       ====================================== */
+
+
+    const system =
+        data.system || {};
+
+
+    const network =
+        data.network || {};
+
+
+    const temp =
+        data.temperature || {};
+
+
+
+    /* ======================================
+       DEVICE INFO
+       ====================================== */
+
+
+    document.getElementById(
+        "deviceInfo"
+    ).innerHTML = `
+
+        <p>
+
+            <b>IP:</b>
+
+            ${data.ip || "-"}
+
+        </p>
+
+
+        <p>
+
+            <b>Hostname:</b>
+
+            ${system.hostname || "-"}
+
+        </p>
+
+
+        <p>
+
+            <b>OS:</b>
+
+            ${system.os || "-"}
+
+        </p>
+
+
+        <div class="small">
+
+            Cập nhật lúc:
+
+            <span id="b1UpdatedTime">
+                ${b1SyncedTime}
+            </span>
+
+        </div>
+    `;
+
+
+
+    /* ======================================
+       SUMMARY CURRENT
+       ====================================== */
+
+
+    const cpuValue =
+
+        system.cpu_usage_percent ??
+
+        data.cpu?.cpu_usage_percent ??
+
+        null;
+
+
+    document.getElementById(
+        "cpu"
+    ).textContent =
+
+        cpuValue === null
+
+            ? "-"
+
+            : cpuValue + " %";
+
+
+
+    const ramValue =
+
+        system.ram_used_percent ??
+
+        null;
+
+
+    document.getElementById(
+        "ram"
+    ).textContent =
+
+        ramValue === null
+
+            ? "-"
+
+            : ramValue + " %";
+
+
+
+    const diskValue =
+
+        system.disk_used_percent ??
+
+        null;
+
+
+    document.getElementById(
+        "disk"
+    ).textContent =
+
+        diskValue === null
+
+            ? "-"
+
+            : diskValue + " %";
+
+
+
+    const tempValue =
+
+        temp.core_average_c ??
+
+        temp.cpu_package_c ??
+
+        null;
+
+
+    document.getElementById(
+        "temperature"
+    ).textContent =
+
+        tempValue === null
+
+            ? "-"
+
+            : tempValue + " °C";
+
+
+
+    const downloadValue =
+
+        network.download_mbps ??
+
+        null;
+
+
+    document.getElementById(
+        "download"
+    ).textContent =
+
+        downloadValue === null
+
+            ? "-"
+
+            : downloadValue + " Mbps";
+
+
+
+    const uploadValue =
+
+        network.upload_mbps ??
+
+        null;
+
+
+    document.getElementById(
+        "upload"
+    ).textContent =
+
+        uploadValue === null
+
+            ? "-"
+
+            : uploadValue + " Mbps";
+
+
+
+    /* ======================================
+       TOP PROCESSES
+       ====================================== */
+
+
+    const processes =
+
+        data.processes
+            ?.top_processes
+
+        || [];
+
+
+    const tbody =
+        document.getElementById(
+            "processes"
+        );
+
+
+    tbody.innerHTML = "";
+
+
+    if (
+        processes.length === 0
+    ) {
+
+
+        tbody.innerHTML = `
+
+            <tr>
+
+                <td colspan="4">
+
+                    Không có dữ liệu tiến trình.
+
+                </td>
+
+            </tr>
+        `;
+
+
+        return;
+    }
+
+
+    for (
+        const p of processes
+    ) {
+
+
+        const row =
+            document.createElement(
+                "tr"
+            );
+
+
+        row.innerHTML = `
+
+            <td>
+
+                ${p.pid ?? "-"}
+
+            </td>
+
+
+            <td>
+
+                ${p.name ?? "-"}
+
+            </td>
+
+
+            <td>
+
+                ${p.cpu_percent ?? "-"}
+
+            </td>
+
+
+            <td>
+
+                ${p.memory_percent ?? "-"}
+
+            </td>
+        `;
+
+
+        tbody.appendChild(
+            row
+        );
+
+    }
+
+}
+
+
+
+/* ==========================================
+   CREATE CPU/RAM CHART
+   ========================================== */
+
+
+function createCpuRamChart() {
+
+
+    const canvas =
+        document.getElementById(
+            "cpuRamChart"
+        );
+
+
+    cpuRamChart =
+        new Chart(
+
+            canvas,
+
+            {
+
+                type: "line",
+
+
+                data: {
+
+                    labels: [],
+
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "CPU (%)",
+
+                            data: [],
+
+                            tension: 0.25,
+
+                            pointRadius: 2,
+
+                            borderWidth: 2,
+
+                            fill: false
+
+                        },
+
+
+                        {
+
+                            label:
+                                "RAM (%)",
+
+                            data: [],
+
+                            tension: 0.25,
+
+                            pointRadius: 2,
+
+                            borderWidth: 2,
+
+                            fill: false
+
+                        }
+
+                    ]
+
+                },
+
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio:
+                        false,
+
+                    animation: false,
+
+
+                    interaction: {
+
+                        mode: "index",
+
+                        intersect: false
+
+                    },
+
+
+                    scales: {
+
+
+                        x: {
+
+                            title: {
+
+                                display: true,
+
+                                text:
+                                    "Thời gian"
+
+                            }
+
+                        },
+
+
+                        y: {
+
+                            beginAtZero:
+                                true,
+
+                            min: 0,
+
+                            max: 100,
+
+                            title: {
+
+                                display: true,
+
+                                text: "%"
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        );
+
+}
+
+
+
+/* ==========================================
+   CREATE TEMPERATURE CHART
+   ========================================== */
+
+
+function createTemperatureChart() {
+
+
+    const canvas =
+        document.getElementById(
+            "temperatureChart"
+        );
+
+
+    temperatureChart =
+        new Chart(
+
+            canvas,
+
+            {
+
+                type: "line",
+
+
+                data: {
+
+                    labels: [],
+
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "Core Max (°C)",
+
+                            data: [],
+
+                            tension: 0.25,
+
+                            pointRadius: 2,
+
+                            borderWidth: 2,
+
+                            fill: false
+
+                        },
+
+
+                        {
+
+                            label:
+                                "Core Average (°C)",
+
+                            data: [],
+
+                            tension: 0.25,
+
+                            pointRadius: 2,
+
+                            borderWidth: 2,
+
+                            fill: false
+
+                        },
+
+
+                        {
+
+                            label:
+                                "CPU Package (°C)",
+
+                            data: [],
+
+                            tension: 0.25,
+
+                            pointRadius: 2,
+
+                            borderWidth: 2,
+
+                            fill: false
+
+                        }
+
+                    ]
+
+                },
+
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio:
+                        false,
+
+                    animation: false,
+
+
+                    interaction: {
+
+                        mode: "index",
+
+                        intersect: false
+
+                    },
+
+
+                    scales: {
+
+
+                        x: {
+
+                            title: {
+
+                                display: true,
+
+                                text:
+                                    "Thời gian"
+
+                            }
+
+                        },
+
+
+                        y: {
+
+                            beginAtZero:
+                                false,
+
+                            suggestedMin:
+                                30,
+
+                            suggestedMax:
+                                100,
+
+                            title: {
+
+                                display: true,
+
+                                text: "°C"
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        );
+
+}
+
+
+
+/* ==========================================
+   CREATE NETWORK CHART
+   ========================================== */
+
+
+function createNetworkChart() {
+
+
+    const canvas =
+        document.getElementById(
+            "networkChart"
+        );
+
+
+    networkChart =
+        new Chart(
+
+            canvas,
+
+            {
+
+                type: "line",
+
+
+                data: {
+
+                    labels: [],
+
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "Upload (Mbps)",
+
+                            data: [],
+
+                            tension: 0.25,
+
+                            pointRadius: 2,
+
+                            borderWidth: 2,
+
+                            fill: false
+
+                        },
+
+
+                        {
+
+                            label:
+                                "Download (Mbps)",
+
+                            data: [],
+
+                            tension: 0.25,
+
+                            pointRadius: 2,
+
+                            borderWidth: 2,
+
+                            fill: false
+
+                        }
+
+                    ]
+
+                },
+
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio:
+                        false,
+
+                    animation: false,
+
+
+                    interaction: {
+
+                        mode: "index",
+
+                        intersect: false
+
+                    },
+
+
+                    scales: {
+
+
+                        x: {
+
+                            title: {
+
+                                display: true,
+
+                                text:
+                                    "Thời gian"
+
+                            }
+
+                        },
+
+
+                        y: {
+
+                            beginAtZero:
+                                true,
+
+                            title: {
+
+                                display: true,
+
+                                text: "Mbps"
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        );
+
+}
+
+
+
+/* ==========================================
+   CREATE DISK CHART
+   ========================================== */
+
+
+function createDiskChart() {
+
+
+    const canvas =
+        document.getElementById(
+            "diskChart"
+        );
+
+
+    diskChart =
+        new Chart(
+
+            canvas,
+
+            {
+
+                type: "line",
+
+
+                data: {
+
+                    labels: [],
+
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "Disk used (%)",
+
+                            data: [],
+
+                            tension: 0.25,
+
+                            pointRadius: 2,
+
+                            borderWidth: 2,
+
+                            fill: false
+
+                        }
+
+                    ]
+
+                },
+
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio:
+                        false,
+
+                    animation: false,
+
+
+                    interaction: {
+
+                        mode: "index",
+
+                        intersect: false
+
+                    },
+
+
+                    scales: {
+
+
+                        x: {
+
+                            title: {
+
+                                display: true,
+
+                                text:
+                                    "Thời gian"
+
+                            }
+
+                        },
+
+
+                        y: {
+
+                            beginAtZero:
+                                true,
+
+                            min: 0,
+
+                            max: 100,
+
+                            title: {
+
+                                display: true,
+
+                                text: "%"
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        );
+
+}
+
+
+
+/* ==========================================
+   UPDATE HISTORY CHARTS
+   ========================================== */
+
+
+function updateHistoryCharts(
+    data
+) {
+
+
+    if (
+        !Array.isArray(data)
+    ) {
+
+        return;
+    }
+
+
+    const labels =
+
+        data.map(
+
+            row =>
+                formatHistoryTime(
+                    row.recorded_at
+                )
+
+        );
+
+
+
+    /* ======================================
+       CPU / RAM
+       ====================================== */
+
+
+    cpuRamChart.data.labels =
+        labels;
+
+
+    cpuRamChart
+        .data
+        .datasets[0]
+        .data =
+
+        data.map(
+
+            row =>
+                row.cpu_usage
+
+        );
+
+
+    cpuRamChart
+        .data
+        .datasets[1]
+        .data =
+
+        data.map(
+
+            row =>
+                row.ram_usage
+
+        );
+
+
+    cpuRamChart.update();
+
+
+
+    /* ======================================
+       TEMPERATURE
+       ====================================== */
+
+
+    temperatureChart.data.labels =
+        labels;
+
+
+    temperatureChart
+        .data
+        .datasets[0]
+        .data =
+
+        data.map(
+
+            row =>
+                row.temperature_core_max
+
+        );
+
+
+    temperatureChart
+        .data
+        .datasets[1]
+        .data =
+
+        data.map(
+
+            row =>
+                row.temperature_core_average
+
+        );
+
+
+    temperatureChart
+        .data
+        .datasets[2]
+        .data =
+
+        data.map(
+
+            row =>
+                row.temperature_package
+
+        );
+
+
+    temperatureChart.update();
+
+
+
+    /* ======================================
+       NETWORK
+       ====================================== */
+
+
+    networkChart.data.labels =
+        labels;
+
+
+    networkChart
+        .data
+        .datasets[0]
+        .data =
+
+        data.map(
+
+            row =>
+                row.upload_mbps
+
+        );
+
+
+    networkChart
+        .data
+        .datasets[1]
+        .data =
+
+        data.map(
+
+            row =>
+                row.download_mbps
+
+        );
+
+
+    networkChart.update();
+
+
+
+    /* ======================================
+       DISK
+       ====================================== */
+
+
+    diskChart.data.labels =
+        labels;
+
+
+    diskChart
+        .data
+        .datasets[0]
+        .data =
+
+        data.map(
+
+            row =>
+                row.disk_usage
+
+        );
+
+
+    diskChart.update();
+
+}
+
+
+
+/* ==========================================
+   UPDATE HISTORY SUMMARY
+   ========================================== */
+
+
+function updateHistorySummary(
+    data
+) {
+
+
+    document.getElementById(
+        "historySampleCount"
+    ).textContent =
+        data.length;
+
+
+    if (
+        data.length === 0
+    ) {
+
+
+        document.getElementById(
+            "historyLatestTime"
+        ).textContent = "-";
+
+
+        document.getElementById(
+            "historyCpu"
+        ).textContent = "-";
+
+
+        document.getElementById(
+            "historyRam"
+        ).textContent = "-";
+
+
+        document.getElementById(
+            "historyTemp"
+        ).textContent = "-";
+
+
+        return;
+    }
+
+
+    const latest =
+        data[
+            data.length - 1
+        ];
+
+
+    document.getElementById(
+        "historyLatestTime"
+    ).textContent =
+
+        formatHistoryDateTime(
+            latest.recorded_at
+        );
+
+
+    document.getElementById(
+        "historyCpu"
+    ).textContent =
+
+        so(
+            latest.cpu_usage,
+            1
+        ) + " %";
+
+
+    document.getElementById(
+        "historyRam"
+    ).textContent =
+
+        so(
+            latest.ram_usage,
+            1
+        ) + " %";
+
+
+    document.getElementById(
+        "historyTemp"
+    ).textContent =
+
+        so(
+            latest.temperature_package,
+            1
+        ) + " °C";
+
+}
+
+
+
+/* ==========================================
+   LOAD B1 HISTORY FROM FASTAPI
+   ========================================== */
+
+
+async function loadB1History() {
+
+
+    const statusElement =
+        document.getElementById(
+            "historyStatus"
+        );
+
+
+    try {
+
+
+        const url =
+
+            `${API_BASE}` +
+
+            `/api/history/b1` +
+
+            `?limit=${HISTORY_LIMIT}` +
+
+            `&_=${Date.now()}`;
+
+
+
+        const response =
+            await fetch(
+
+                url,
+
+                {
+                    cache: "no-store"
+                }
+
+            );
+
+
+        if (
+            !response.ok
+        ) {
+
+
+            throw new Error(
+
+                "HTTP " +
+                response.status
+
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+
+        if (
+            !Array.isArray(data)
+        ) {
+
+
+            throw new Error(
+                "Dữ liệu API không hợp lệ"
+            );
+
+        }
+
+
+
+        updateHistoryCharts(
+            data
+        );
+
+
+        updateHistorySummary(
+            data
+        );
+
+
+
+        statusElement
+            .classList
+            .remove(
+                "error"
+            );
+
+
+
+        if (
+            data.length === 0
+        ) {
+
+
+            statusElement
+                .textContent =
+
+                "Database chưa có dữ liệu.";
+
+
+        }
+
+        else {
+
+
+            const latest =
+
+                data[
+                    data.length - 1
+                ];
+
+
+            b1SyncedTime =
+                formatHistoryDateTime(
+                    latest.recorded_at
+                );
+
+
+            const b1TimeElement =
+                document.getElementById(
+                    "b1UpdatedTime"
+                );
+
+
+            if (b1TimeElement) {
+                b1TimeElement.textContent =
+                    b1SyncedTime;
+            }
+
+
+            statusElement
+                .textContent =
+
+                "Dữ liệu mới nhất: " +
+
+                b1SyncedTime +
+
+                " | " +
+
+                data.length +
+
+                " mẫu";
+
+        }
+
+
+    }
+
+    catch (
+        error
+    ) {
+
+
+        console.error(
+            "Loi History API:",
+            error
+        );
+
+
+        statusElement
+            .classList
+            .add(
+                "error"
+            );
+
+
+        statusElement
+            .textContent =
+
+            "Không kết nối được History API: " +
+
+            error.message;
+
+    }
+
+}
+
+
+
+/* ==========================================
+   INITIALIZE
+   ========================================== */
+
+
+function initializeHistory() {
+
+
+    /*
+    Neu CDN Chart.js khong tai duoc,
+    bao loi ro rang.
+    */
+
+
+    if (
+        typeof Chart === "undefined"
+    ) {
+
+
+        const statusElement =
+            document.getElementById(
+                "historyStatus"
+            );
+
+
+        statusElement
+            .classList
+            .add(
+                "error"
+            );
+
+
+        statusElement
+            .textContent =
+
+            "Không tải được Chart.js.";
+
+
+        return;
+
+    }
+
+
+    createCpuRamChart();
+
+    createTemperatureChart();
+
+    createNetworkChart();
+
+    createDiskChart();
+
+
+    loadB1History();
+
+
+    setInterval(
+
+        loadB1History,
+
+        HISTORY_REFRESH_MS
+
+    );
+
+}
+
+
+
+/* ==========================================
+   START CURRENT MONITOR
+   ========================================== */
+
+
+capNhat();
+
+
+setInterval(
+
+    capNhat,
+
+    CURRENT_REFRESH_MS
+
+);
+
+
+
+/* ==========================================
+   START HISTORY
+   ========================================== */
+
+
+initializeHistory();
+
+
+</script>
+
+
+
+<script>
+// Cảnh báo đang mở do Trigger Engine xuất cho dashboard.
+(() => {
+    const panel = document.querySelector("[data-alert-device]");
+    const selectedDevice = panel.dataset.alertDevice;
+    const showAll = selectedDevice === "all";
+    const deviceNames = new Map([
+        ["router", "Router Cisco 1841"],
+        ["switch", "Switch Catalyst 2960"],
+        ["b1", "Laptop B1"]
+    ]);
+    const keysByName = new Map(
+        [...deviceNames].map(([key, name]) => [name.toLowerCase(), key])
+    );
+    const percentTypes = new Set(["CPU_HIGH", "RAM_HIGH", "DISK_HIGH"]);
+    const numberFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+    let lastRendered = "";
+
+    function alertDetail(alert, type) {
+        const value = alert.current_value;
+        const limit = alert.threshold_value;
+        if (!Number.isFinite(value)) return "";
+
+        let unit;
+        if (percentTypes.has(type) || type.startsWith("BANDWIDTH_HIGH:")) {
+            unit = "%";
+        } else if (type === "TEMP_HIGH") {
+            unit = " °C";
+        } else {
+            return "";
+        }
+
+        const current = numberFormat.format(value) + unit;
+        return Number.isFinite(limit)
+            ? `${current} · Ngưỡng ${numberFormat.format(limit)}${unit}`
+            : current;
+    }
+
+    function render(rows) {
+        const key = JSON.stringify(rows);
+        if (lastRendered === key) return;
+
+        const items = rows.map(({ level, owner, message, detail }) => {
+            const item = document.createElement("li");
+            item.className = `device-alert-item device-alert-item--${level}`;
+            if (owner) {
+                const label = document.createElement("strong");
+                label.textContent = owner;
+                item.append(label, " · ");
+            }
+            item.append(message);
+            if (detail) {
+                const value = document.createElement("span");
+                value.className = "device-alert-value";
+                value.textContent = detail;
+                item.append(value);
+            }
+            return item;
+        });
+
+        panel.querySelector(".device-alert-list").replaceChildren(...items);
+        lastRendered = key;
+    }
+
+    async function refreshAlerts() {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4500);
+
+        try {
+            const response = await fetch("./data/alerts.json", {
+                cache: "no-store",
+                signal: controller.signal
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const data = await response.json();
+            const updated = Date.parse(data?.updated_at);
+            if (!Array.isArray(data?.alerts) || !Number.isFinite(updated)) {
+                throw new Error("Dữ liệu cảnh báo không hợp lệ");
+            }
+            if (Date.now() - updated > 30000) {
+                throw new Error("Dữ liệu cảnh báo đã quá 30 giây");
+            }
+
+            const rows = [];
+            for (const alert of data.alerts) {
+                if (!alert || (alert.status && alert.status !== "ACTIVE")) continue;
+
+                const name = String(alert.device_name ?? "").trim();
+                const device = alert.device_key || keysByName.get(name.toLowerCase());
+                if (!showAll && device !== selectedDevice) continue;
+
+                const type = String(alert.alert_type ?? "");
+                const message = String(alert.message || type || "Cảnh báo thiết bị");
+                const label = name || deviceNames.get(device) || "";
+                const owner = showAll && label && !message.toLowerCase().includes(label.toLowerCase())
+                    ? label
+                    : "";
+                rows.push({
+                    level: alert.severity === "danger" ? "danger" : "warning",
+                    owner,
+                    message,
+                    detail: alertDetail(alert, type)
+                });
+            }
+
+            render(rows.length ? rows : [
+                { level: "ok", message: "Không có cảnh báo đang mở." }
+            ]);
+        } catch (error) {
+            const message = error.name === "AbortError"
+                ? "Hết thời gian chờ dữ liệu cảnh báo."
+                : `Không đọc được cảnh báo. ${error.message}`;
+            render([{ level: "warning", message }]);
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
+
+    refreshAlerts();
+    setInterval(refreshAlerts, 5000);
+})();
+</script>
+
+<script src="http://192.168.10.10:5000/api/chat/widget.js" defer></script>
+</body>
+
+</html>

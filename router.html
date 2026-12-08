@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Router - AI LAB MANAGER</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f5f8;
+            color: #172232;
+        }
+
+        header {
+            background: #172232;
+            color: white;
+            padding: 24px 40px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            color: #d7dee8;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            background: #172232;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            margin-bottom: 28px;
+        }
+
+        .card h2 {
+            margin-top: 0;
+        }
+
+        .online {
+            color: green;
+            font-weight: bold;
+        }
+
+        .offline {
+            color: red;
+            font-weight: bold;
+        }
+
+        .warning {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .small {
+            color: #6f7c8d;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #eef1f5;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+
+        /* ==============================
+           HISTORY
+           ============================== */
+
+        .history-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .history-title h2 {
+            margin: 0 0 7px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .control-group {
+            min-width: 210px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cfd6df;
+            border-radius: 8px;
+            background: white;
+            font-size: 15px;
+        }
+
+        .history-status {
+            color: #667085;
+            font-size: 14px;
+            margin: 15px 0 20px;
+        }
+
+        .history-status.error {
+            color: red;
+            font-weight: bold;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-box {
+            background: #f6f8fa;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .summary-label {
+            color: #667085;
+            font-size: 13px;
+        }
+
+        .summary-value {
+            margin-top: 8px;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+
+        .chart-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .chart-card h3 {
+            margin: 0 0 18px;
+        }
+
+        .chart-description {
+            color: #667085;
+            font-size: 13px;
+            margin: -10px 0 18px;
+        }
+
+        .chart-box {
+            position: relative;
+            height: 320px;
+            width: 100%;
+        }
+
+
+
+        .device-alert-panel h2 {
+            margin: 0 0 14px;
+        }
+
+        .device-alert-list {
+            display: grid;
+            gap: 8px;
+            max-height: 19rem;
+            overflow: auto;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .device-alert-item {
+            min-width: 0;
+            padding: 9px 11px;
+            border-left: 4px solid #7e8da1;
+            border-radius: 6px;
+            background: #f6f8fa;
+            color: #263548;
+            font-size: 14px;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+
+        .device-alert-item--danger {
+            border-left-color: #c82535;
+            background: #fff3f4;
+        }
+
+        .device-alert-item--warning {
+            border-left-color: #b9660b;
+            background: #fff7e8;
+        }
+
+        .device-alert-item--ok {
+            border-left-color: #25834b;
+        }
+
+        .device-alert-value {
+            display: block;
+            margin-top: 3px;
+            color: #42546a;
+            font-size: 12px;
+        }
+
+        @media (max-width: 760px) {
+            .chart-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .chart-box canvas {
+                max-width: 100%;
+            }
+        }
+
+        .resource-charts {
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+            gap: 16px;
+        }
+        .resource-chart-card {
+            background: #f6f8fa;
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            min-width: 0;
+        }
+        .resource-chart-card h3 { margin: 0 0 14px; }
+        .resource-cpu-plot { position: relative; height: 245px; }
+        .resource-ring-plot {
+            position: relative;
+            width: min(100%, 245px);
+            aspect-ratio: 1;
+            margin: auto;
+        }
+        .resource-ring-value {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            font-size: clamp(24px, 4vw, 34px);
+            pointer-events: none;
+        }
+        .resource-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+            margin: 12px 0 0;
+            padding: 0;
+            list-style: none;
+            color: #354456;
+            font-size: 13px;
+        }
+        .resource-legend li {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .resource-key { width: 11px; height: 11px; border-radius: 3px; }
+        .resource-key--cpu { width: 18px; height: 3px; background: #2563eb; }
+        .resource-key--used { background: #a74b08; }
+        .resource-key--free { background: #bac7d6; }
+        @media (max-width: 800px) {
+            .resource-charts { grid-template-columns: 1fr; }
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+<header>
+
+    <h1>
+        Router Cisco 1841
+    </h1>
+
+    <p>
+        Giám sát Router bằng SNMP
+    </p>
+
+</header>
+
+
+<div class="container">
+
+
+    <a class="back-btn"
+       href="index.html">
+
+        ← Quay lại Tổng quan
+
+    </a>
+
+
+
+    <!-- ==========================================
+         REALTIME ROUTER
+         ========================================== -->
+
+    <div class="card">
+        <h2>
+            Thông tin Router
+        </h2>
+
+        <div id="routerStatus">
+            Đang tải...
+        </div>
+
+        <div id="routerInfo">
+        </div>
+    </div>
+
+    <section class="card device-alert-panel" data-alert-device="router"
+             aria-labelledby="router-alerts-title">
+        <h2 id="router-alerts-title">Cảnh báo</h2>
+        <ul class="device-alert-list" aria-live="polite"
+            aria-labelledby="router-alerts-title">
+            <li class="device-alert-item">Đang tải cảnh báo…</li>
+        </ul>
+    </section>
+
+
+
+    <!-- ==========================================
+         REALTIME INTERFACES
+         ========================================== -->
+
+    <div class="card">
+
+        <h2>
+            Interfaces
+        </h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Interface</th>
+
+                        <th>Role</th>
+
+                        <th>Status</th>
+
+                        <th>Speed</th>
+
+                        <th>RX Mbps</th>
+
+                        <th>TX Mbps</th>
+
+                        <th>RX Use</th>
+
+                        <th>TX Use</th>
+
+                        <th>Errors</th>
+
+                        <th>Drops</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="interfaces">
+
+                    <tr>
+
+                        <td colspan="10">
+                            Đang tải...
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+
+    <section class="card" id="chart-cpu-ram" data-resource-device="router" aria-labelledby="cpu-ram-history-title">
+        <h2 id="cpu-ram-history-title">CPU và RAM</h2>
+        <p class="chart-description">5 phút gần nhất</p>
+        <p class="history-status" data-resource-status role="status">Đang tải dữ liệu CPU/RAM…</p>
+        <div class="resource-charts">
+            <div class="resource-chart-card">
+                <h3>CPU</h3>
+                <div class="resource-cpu-plot">
+                    <canvas data-resource-cpu role="img" aria-label="Biểu đồ đường mức sử dụng CPU trong 5 phút gần nhất"></canvas>
+                </div>
+                <ul class="resource-legend" aria-label="Chú thích CPU">
+                    <li><span class="resource-key resource-key--cpu" aria-hidden="true"></span>CPU sử dụng</li>
+                </ul>
+            </div>
+            <div class="resource-chart-card">
+                <h3>RAM</h3>
+                <div class="resource-ring-plot">
+                    <canvas data-resource-ram aria-hidden="true"></canvas>
+                    <strong class="resource-ring-value" data-ram-value aria-hidden="true">—</strong>
+                </div>
+                <ul class="resource-legend" aria-label="Mức sử dụng RAM trung bình trong 5 phút gần nhất">
+                    <li><span class="resource-key resource-key--used" aria-hidden="true"></span>Đã dùng <strong data-ram-used>—</strong></li>
+                    <li><span class="resource-key resource-key--free" aria-hidden="true"></span>Còn trống <strong data-ram-free>—</strong></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         ROUTER HISTORY
+         ========================================== -->
+
+    <div class="card">
+
+
+        <div class="history-head">
+
+
+            <div class="history-title">
+
+                <h2>
+                    Lịch sử Router
+                </h2>
+
+                <div class="small">
+
+                    Dữ liệu SNMP lịch sử được lưu
+                    trong SQLite và đọc thông qua
+                    Backend API.
+
+                </div>
+
+            </div>
+
+
+            <div class="controls">
+
+
+                <div class="control-group">
+
+                    <label for="interfaceSelect">
+                        Interface
+                    </label>
+
+                    <select id="interfaceSelect">
+
+                        <option value="Fa0/0">
+                            Fa0/0 - LAN
+                        </option>
+
+                        <option value="Fa0/1">
+                            Fa0/1 - WAN
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="control-group">
+
+                    <label for="timeSelect">
+                        Khoảng thời gian
+                    </label>
+
+                    <select id="timeSelect">
+
+                        <option value="60">
+                            5 phút
+                        </option>
+
+                        <option value="180">
+                            15 phút
+                        </option>
+
+                        <option value="360">
+                            30 phút
+                        </option>
+
+                        <option value="720">
+                            60 phút
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+
+        <div id="historyStatus"
+             class="history-status">
+
+            Đang tải dữ liệu lịch sử...
+
+        </div>
+
+
+
+        <!-- ======================================
+             HISTORY SUMMARY
+             ====================================== -->
+
+        <div class="summary">
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    Interface
+                </div>
+
+                <div id="historyInterface"
+                     class="summary-value">
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    Role
+                </div>
+
+                <div id="historyRole"
+                     class="summary-value">
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    Status
+                </div>
+
+                <div id="historyInterfaceStatus"
+                     class="summary-value">
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    RX mới nhất
+                </div>
+
+                <div id="historyRX"
+                     class="summary-value">
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    TX mới nhất
+                </div>
+
+                <div id="historyTX"
+                     class="summary-value">
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    Errors
+                </div>
+
+                <div id="historyErrors"
+                     class="summary-value">
+                    -
+                </div>
+
+            </div>
+
+
+            <div class="summary-box">
+
+                <div class="summary-label">
+                    Drops
+                </div>
+
+                <div id="historyDrops"
+                     class="summary-value">
+                    -
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- ======================================
+             CHARTS
+             ====================================== -->
+
+        <div class="chart-grid">
+
+            <div class="chart-card" id="chart-traffic">
+
+                <h3>
+                    RX / TX
+                </h3>
+
+                <div class="chart-box">
+
+                    <canvas id="trafficChart">
+                    </canvas>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="chart-card" id="chart-errors-drops">
+                <h3>Errors / Drops</h3>
+                <p class="chart-description">Bộ đếm gói lỗi và gói bị loại bỏ của cổng đang chọn.</p>
+                <div class="chart-box">
+                    <canvas id="packetCountersChart" role="img" aria-label="Lịch sử bộ đếm Errors và Drops của cổng mạng">
+                    </canvas>
+                </div>
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+// ==========================================
+// CONFIG
+// ==========================================
+
+const ROUTER_MAC = "E8-04-62-DD-DD-10";
+
+let routerSyncedTime = "-";
+
+
+const API_BASE =
+    `${window.location.protocol}//${window.location.hostname}:5000`;
+
+
+/*
+Realtime router:
+doc JSON moi 5 giay.
+*/
+
+const REALTIME_REFRESH_MS =
+    5000;
+
+
+/*
+Database hien tai:
+luu lich su moi 5 giay.
+*/
+
+const HISTORY_REFRESH_MS =
+    5000;
+
+
+
+let trafficChart =
+    null;
+
+let packetCountersChart = null;
+
+
+
+// ==========================================
+// HELPER
+// ==========================================
+
+
+function numberValue(
+    value,
+    digits = 3
+) {
+
+    const n =
+        Number(value);
+
+    if (
+        !Number.isFinite(n)
+    ) {
+
+        return "-";
+    }
+
+    return n.toFixed(
+        digits
+    );
+
+}
+
+
+
+function formatHistoryTime(
+    value
+) {
+
+    if (!value) {
+        return "";
+    }
+
+    const parts =
+        value.split(" ");
+
+    if (
+        parts.length >= 2
+    ) {
+
+        return parts[1];
+    }
+
+    return value;
+
+}
+
+
+
+function formatHistoryDateTime(
+    value
+) {
+
+    if (!value) {
+        return "-";
+    }
+
+    const parts =
+        value.split(" ");
+
+    if (
+        parts.length !== 2
+    ) {
+
+        return value;
+    }
+
+    const date =
+        parts[0].split("-");
+
+    if (
+        date.length !== 3
+    ) {
+
+        return value;
+    }
+
+    return (
+        date[2] + "/" +
+        date[1] + "/" +
+        date[0] + " " +
+        parts[1]
+    );
+
+}
+
+
+
+function gioVietNam(
+    timestamp
+) {
+
+    if (
+        timestamp === null ||
+        timestamp === undefined ||
+        !Number.isFinite(timestamp)
+    ) {
+
+        return "Không xác định";
+    }
+
+    return new Date(
+        timestamp
+    ).toLocaleString(
+
+        "vi-VN",
+
+        {
+
+            timeZone:
+                "Asia/Ho_Chi_Minh",
+
+            hour12: false,
+
+            day: "2-digit",
+
+            month: "2-digit",
+
+            year: "numeric",
+
+            hour: "2-digit",
+
+            minute: "2-digit",
+
+            second: "2-digit"
+
+        }
+
+    );
+
+}
+
+
+
+
+function normalizeInterfaceStatus(
+    status
+) {
+
+    const s =
+        String(
+            status || ""
+        ).toUpperCase();
+
+    if (
+        s === "UP" ||
+        s === "ONLINE"
+    ) {
+
+        return {
+            text: "● ONLINE",
+            className: "online"
+        };
+
+    }
+
+    if (
+        s === "DOWN" ||
+        s === "OFFLINE"
+    ) {
+
+        return {
+            text: "● OFFLINE",
+            className: "offline"
+        };
+
+    }
+
+    return {
+        text: status || "UNKNOWN",
+        className: "warning"
+    };
+
+}
+
+
+
+// ==========================================
+// REALTIME JSON
+// ==========================================
+
+
+async function docRouterJSON() {
+
+    try {
+
+
+        const response =
+            await fetch(
+
+                "./data/router_data.json?t=" +
+                Date.now(),
+
+                {
+                    cache: "no-store"
+                }
+
+            );
+
+
+        if (
+            !response.ok
+        ) {
+
+            throw new Error(
+                "HTTP " +
+                response.status
+            );
+        }
+
+
+        const data =
+            await response.json();
+
+
+        const modified =
+            response.headers.get(
+                "Last-Modified"
+            );
+
+
+        const modifiedTime =
+            modified
+                ? Date.parse(modified)
+                : NaN;
+
+
+        const age =
+            Number.isFinite(
+                modifiedTime
+            )
+
+                ? Math.max(
+                    0,
+                    (
+                        Date.now() -
+                        modifiedTime
+                    ) / 1000
+                )
+
+                : null;
+
+
+        return {
+
+            ok: true,
+
+            data: data,
+
+            age: age,
+
+            updatedAt:
+                Number.isFinite(
+                    modifiedTime
+                )
+
+                    ? modifiedTime
+
+                    : null
+
+        };
+
+
+    }
+
+    catch (
+        error
+    ) {
+
+
+        console.error(
+            "Router JSON:",
+            error
+        );
+
+
+        return {
+
+            ok: false,
+
+            data: null,
+
+            age: null,
+
+            updatedAt: null
+
+        };
+
+    }
+
+}
+
+
+
+// ==========================================
+// UPDATE REALTIME ROUTER
+// ==========================================
+
+
+async function capNhatRouter() {
+
+
+    const result =
+        await docRouterJSON();
+
+
+    const statusElement =
+        document.getElementById(
+            "routerStatus"
+        );
+
+
+    if (
+        !result.ok
+    ) {
+
+
+        statusElement.innerHTML =
+
+            '<span class="offline">' +
+            '● OFFLINE' +
+            '</span>';
+
+
+        return;
+    }
+
+
+    const data =
+        result.data || {};
+
+
+    /*
+    Router duoc xem ONLINE
+    neu JSON con moi.
+    */
+
+
+    if (
+        result.age !== null &&
+        result.age > 60
+    ) {
+
+
+        statusElement.innerHTML =
+
+            '<span class="offline">' +
+            '● OFFLINE' +
+            '</span>';
+
+    }
+
+    else if (
+        result.age !== null &&
+        result.age > 15
+    ) {
+
+
+        statusElement.innerHTML =
+
+            '<span class="offline">' +
+            '● OFFLINE' +
+            '</span>';
+
+    }
+
+    else {
+
+
+        statusElement.innerHTML =
+
+            '<span class="online">' +
+            '● ONLINE' +
+            '</span>';
+
+    }
+
+
+
+    /*
+    Ho tro nhieu kieu key
+    de tuong thich router_data.json cu.
+    */
+
+
+    const routerName =
+
+        data.Router ??
+
+        data.router ??
+
+        data.Name ??
+
+        data.name ??
+
+        "R1-LAB";
+
+
+    const managementIP =
+
+        data.ManagementIP ??
+
+        data.management_ip ??
+
+        data.IP ??
+
+        data.ip ??
+
+        "192.168.10.1";
+
+
+    const uptime =
+
+        data.Uptime ??
+
+        data.uptime ??
+
+        "-";
+
+
+
+    document.getElementById(
+        "routerInfo"
+    ).innerHTML = `
+
+        <p>
+
+            <b>Tên:</b>
+
+            ${routerName}
+
+        </p>
+
+
+        <p>
+
+            <b>IP:</b>
+
+            ${managementIP}
+
+        </p>
+
+
+        <p>
+
+            <b>MAC:</b>
+
+            ${ROUTER_MAC}
+
+        </p>
+
+
+        <p>
+
+            <b>Uptime:</b>
+
+            ${uptime}
+
+        </p>
+
+
+        <div class="small">
+
+            Cập nhật lúc:
+
+            <span id="routerUpdatedTime">
+                ${routerSyncedTime}
+            </span>
+
+        </div>
+    `;
+
+
+
+    // ======================================
+    // INTERFACE TABLE
+    // ======================================
+
+
+    const interfaces =
+
+        data.Interfaces ??
+
+        data.interfaces ??
+
+        [];
+
+
+    const tbody =
+        document.getElementById(
+            "interfaces"
+        );
+
+
+    tbody.innerHTML =
+        "";
+
+
+    if (
+        !Array.isArray(interfaces) ||
+        interfaces.length === 0
+    ) {
+
+
+        tbody.innerHTML = `
+
+            <tr>
+
+                <td colspan="10">
+
+                    Không có dữ liệu interface.
+
+                </td>
+
+            </tr>
+        `;
+
+
+        return;
+    }
+
+
+
+    for (
+        const item of interfaces
+    ) {
+
+
+        const statusInfo =
+            normalizeInterfaceStatus(
+                item.Status ??
+                item.status
+            );
+
+
+        const speed =
+
+            item.SpeedMbps ??
+            item.speed_mbps ??
+            0;
+
+
+        const rx =
+
+            item.RX_Mbps ??
+            item.rx_mbps ??
+            0;
+
+
+        const tx =
+
+            item.TX_Mbps ??
+            item.tx_mbps ??
+            0;
+
+
+        const rxUse =
+
+            item.RX_Use ??
+            item.rx_use ??
+            0;
+
+
+        const txUse =
+
+            item.TX_Use ??
+            item.tx_use ??
+            0;
+
+
+        const errors =
+
+            item.Errors ??
+            item.errors ??
+            0;
+
+
+        const drops =
+
+            item.Drops ??
+            item.drops ??
+            0;
+
+
+
+        const row =
+            document.createElement(
+                "tr"
+            );
+
+
+        row.innerHTML = `
+
+            <td>
+                ${item.Interface ??
+                  item.interface_name ??
+                  "-"}
+            </td>
+
+            <td>
+                ${item.Role ??
+                  item.role ??
+                  "-"}
+            </td>
+
+            <td>
+
+                <span class="${statusInfo.className}">
+
+                    ${statusInfo.text}
+
+                </span>
+
+            </td>
+
+            <td>
+                ${speed} Mbps
+            </td>
+
+            <td>
+                ${rx}
+            </td>
+
+            <td>
+                ${tx}
+            </td>
+
+            <td>
+                ${rxUse} %
+            </td>
+
+            <td>
+                ${txUse} %
+            </td>
+
+            <td>
+                ${errors}
+            </td>
+
+            <td>
+                ${drops}
+            </td>
+        `;
+
+
+        tbody.appendChild(
+            row
+        );
+
+    }
+
+}
+
+
+
+// ==========================================
+// CREATE RX / TX CHART
+// ==========================================
+
+
+function createTrafficChart() {
+
+
+    trafficChart =
+        new Chart(
+
+            document.getElementById(
+                "trafficChart"
+            ),
+
+            {
+
+                type: "line",
+
+                data: {
+
+                    labels: [],
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "RX (Mbps)",
+
+                            data: [],
+
+                            tension: 0.25,
+
+                            pointRadius: 2,
+
+                            borderWidth: 2,
+
+                            fill: false
+
+                        },
+
+                        {
+
+                            label:
+                                "TX (Mbps)",
+
+                            data: [],
+
+                            tension: 0.25,
+
+                            pointRadius: 2,
+
+                            borderWidth: 2,
+
+                            fill: false
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio:
+                        false,
+
+                    animation: false,
+
+                    interaction: {
+
+                        mode: "index",
+
+                        intersect: false
+
+                    },
+
+                    scales: {
+
+                        x: {
+
+                            title: {
+                                display: true,
+                                text: "Thời gian"
+                            }
+
+                        },
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            title: {
+                                display: true,
+                                text: "Mbps"
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        );
+
+}
+
+
+
+// ==========================================
+// CREATE PACKET COUNTERS CHART
+// ==========================================
+
+
+function createPacketCountersChart() {
+    packetCountersChart = new Chart(document.getElementById("packetCountersChart"), {
+        type: "line",
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: "Errors",
+                    data: [],
+                    borderColor: "#b42318",
+                    backgroundColor: "#b42318",
+                    borderWidth: 2,
+                    pointRadius: 2,
+                    order: 1,
+                },
+                {
+                    label: "Drops",
+                    data: [],
+                    borderColor: "#1d4ed8",
+                    backgroundColor: "#1d4ed8",
+                    borderDash: [6, 4],
+                    borderWidth: 2,
+                    pointRadius: 2,
+                },
+            ],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            interaction: { mode: "index", intersect: false },
+            elements: { line: { tension: 0 } },
+            scales: {
+                x: { title: { display: true, text: "Thời gian" } },
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 },
+                    title: { display: true, text: "Số gói (bộ đếm)" },
+                },
+            },
+        },
+    });
+}
+
+function updateHistoryCharts(
+    data
+) {
+
+
+    const labels =
+        data.map(
+
+            row =>
+                formatHistoryTime(
+                    row.recorded_at
+                )
+
+        );
+
+
+
+    trafficChart.data.labels =
+        labels;
+
+
+    trafficChart
+        .data
+        .datasets[0]
+        .data =
+
+        data.map(
+            row =>
+                row.rx_mbps
+        );
+
+
+    trafficChart
+        .data
+        .datasets[1]
+        .data =
+
+        data.map(
+            row =>
+                row.tx_mbps
+        );
+
+
+    trafficChart.update(
+        "none"
+    );
+
+
+
+    packetCountersChart.data.labels = labels;
+    packetCountersChart.data.datasets[0].data = data.map(row => row.errors ?? null);
+    packetCountersChart.data.datasets[1].data = data.map(row => row.drops ?? null);
+    packetCountersChart.update("none");
+
+}
+
+
+
+// ==========================================
+// UPDATE HISTORY SUMMARY
+// ==========================================
+
+
+function updateHistorySummary(
+    data
+) {
+
+
+    if (
+        data.length === 0
+    ) {
+
+
+        document.getElementById(
+            "historyInterface"
+        ).textContent = "-";
+
+
+        document.getElementById(
+            "historyRole"
+        ).textContent = "-";
+
+
+        document.getElementById(
+            "historyInterfaceStatus"
+        ).textContent = "-";
+
+
+        document.getElementById(
+            "historyRX"
+        ).textContent = "-";
+
+
+        document.getElementById(
+            "historyTX"
+        ).textContent = "-";
+
+
+        document.getElementById(
+            "historyErrors"
+        ).textContent = "-";
+
+
+        document.getElementById(
+            "historyDrops"
+        ).textContent = "-";
+
+
+        return;
+    }
+
+
+
+    const latest =
+        data[
+            data.length - 1
+        ];
+
+
+
+    document.getElementById(
+        "historyInterface"
+    ).textContent =
+
+        latest.interface_name ??
+        "-";
+
+
+    document.getElementById(
+        "historyRole"
+    ).textContent =
+
+        latest.role ??
+        "-";
+
+
+    document.getElementById(
+        "historyInterfaceStatus"
+    ).textContent =
+
+        latest.status ??
+        "-";
+
+
+    document.getElementById(
+        "historyRX"
+    ).textContent =
+
+        numberValue(
+            latest.rx_mbps
+        ) +
+
+        " Mbps";
+
+
+    document.getElementById(
+        "historyTX"
+    ).textContent =
+
+        numberValue(
+            latest.tx_mbps
+        ) +
+
+        " Mbps";
+
+
+    document.getElementById(
+        "historyErrors"
+    ).textContent =
+
+        latest.errors ??
+        "-";
+
+
+    document.getElementById(
+        "historyDrops"
+    ).textContent =
+
+        latest.drops ??
+        "-";
+
+}
+
+
+
+// ==========================================
+// LOAD ROUTER HISTORY
+// ==========================================
+
+
+async function loadRouterHistory() {
+
+
+    const historyStatus =
+        document.getElementById(
+            "historyStatus"
+        );
+
+
+    const interfaceName =
+        document.getElementById(
+            "interfaceSelect"
+        ).value;
+
+
+    const limit =
+        document.getElementById(
+            "timeSelect"
+        ).value;
+
+
+    try {
+
+
+        const url =
+
+            `${API_BASE}` +
+
+            `/api/history/router` +
+
+            `?interface=${encodeURIComponent(interfaceName)}` +
+
+            `&limit=${limit}` +
+
+            `&_=${Date.now()}`;
+
+
+
+        const response =
+            await fetch(
+
+                url,
+
+                {
+                    cache: "no-store"
+                }
+
+            );
+
+
+        if (
+            !response.ok
+        ) {
+
+
+            throw new Error(
+                "HTTP " +
+                response.status
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        if (
+            !Array.isArray(data)
+        ) {
+
+
+            throw new Error(
+                "Dữ liệu API không hợp lệ"
+            );
+
+        }
+
+
+
+        updateHistoryCharts(
+            data
+        );
+
+
+        updateHistorySummary(
+            data
+        );
+
+
+        historyStatus
+            .classList
+            .remove(
+                "error"
+            );
+
+
+
+        if (
+            data.length === 0
+        ) {
+
+
+            historyStatus.textContent =
+
+                "Chưa có dữ liệu lịch sử cho " +
+
+                interfaceName;
+
+
+            return;
+
+        }
+
+
+
+        const latest =
+            data[
+                data.length - 1
+            ];
+
+
+        routerSyncedTime =
+            formatHistoryDateTime(
+                latest.recorded_at
+            );
+
+
+        const routerTimeElement =
+            document.getElementById(
+                "routerUpdatedTime"
+            );
+
+
+        if (routerTimeElement) {
+            routerTimeElement.textContent =
+                routerSyncedTime;
+        }
+
+
+        historyStatus.textContent =
+
+            "Interface: " +
+
+            interfaceName +
+
+            " | Dữ liệu mới nhất: " +
+
+            routerSyncedTime +
+
+            " | " +
+
+            data.length +
+
+            " mẫu";
+
+
+    }
+
+    catch (
+        error
+    ) {
+
+
+        console.error(
+            "Router History API:",
+            error
+        );
+
+
+        historyStatus
+            .classList
+            .add(
+                "error"
+            );
+
+
+        historyStatus.textContent =
+
+            "Không kết nối được History API: " +
+
+            error.message;
+
+    }
+
+}
+
+
+
+// ==========================================
+// INITIALIZE
+// ==========================================
+
+
+function initializeHistory() {
+
+    const historyParams = new URLSearchParams(window.location.search);
+    for (const [id, parameter] of [["interfaceSelect", "ai_port"], ["timeSelect", "ai_limit"]]) {
+        const select = document.getElementById(id);
+        const value = historyParams.get(parameter);
+        if (Array.from(select.options).some((option) => option.value === value)) {
+            select.value = value;
+        }
+    }
+
+    if (
+        typeof Chart === "undefined"
+    ) {
+
+
+        document.getElementById(
+            "historyStatus"
+        ).textContent =
+
+            "Không tải được Chart.js.";
+
+
+        return;
+
+    }
+
+
+    createTrafficChart();
+
+    createPacketCountersChart();
+
+
+    loadRouterHistory();
+
+
+    document.getElementById(
+        "interfaceSelect"
+    ).addEventListener(
+
+        "change",
+
+        loadRouterHistory
+
+    );
+
+
+    document.getElementById(
+        "timeSelect"
+    ).addEventListener(
+
+        "change",
+
+        loadRouterHistory
+
+    );
+
+
+    setInterval(
+
+        loadRouterHistory,
+
+        HISTORY_REFRESH_MS
+
+    );
+
+}
+
+
+
+// ==========================================
+// START
+// ==========================================
+
+
+capNhatRouter();
+
+
+setInterval(
+
+    capNhatRouter,
+
+    REALTIME_REFRESH_MS
+
+);
+
+
+initializeHistory();
+
+
+</script>
+
+
+
+<script>
+// Cảnh báo đang mở do Trigger Engine xuất cho dashboard.
+(() => {
+    const panel = document.querySelector("[data-alert-device]");
+    const selectedDevice = panel.dataset.alertDevice;
+    const showAll = selectedDevice === "all";
+    const deviceNames = new Map([
+        ["router", "Router Cisco 1841"],
+        ["switch", "Switch Catalyst 2960"],
+        ["b1", "Laptop B1"]
+    ]);
+    const keysByName = new Map(
+        [...deviceNames].map(([key, name]) => [name.toLowerCase(), key])
+    );
+    const percentTypes = new Set(["CPU_HIGH", "RAM_HIGH", "DISK_HIGH"]);
+    const numberFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+    let lastRendered = "";
+
+    function alertDetail(alert, type) {
+        const value = alert.current_value;
+        const limit = alert.threshold_value;
+        if (!Number.isFinite(value)) return "";
+
+        let unit;
+        if (percentTypes.has(type) || type.startsWith("BANDWIDTH_HIGH:")) {
+            unit = "%";
+        } else if (type === "TEMP_HIGH") {
+            unit = " °C";
+        } else {
+            return "";
+        }
+
+        const current = numberFormat.format(value) + unit;
+        return Number.isFinite(limit)
+            ? `${current} · Ngưỡng ${numberFormat.format(limit)}${unit}`
+            : current;
+    }
+
+    function render(rows) {
+        const key = JSON.stringify(rows);
+        if (lastRendered === key) return;
+
+        const items = rows.map(({ level, owner, message, detail }) => {
+            const item = document.createElement("li");
+            item.className = `device-alert-item device-alert-item--${level}`;
+            if (owner) {
+                const label = document.createElement("strong");
+                label.textContent = owner;
+                item.append(label, " · ");
+            }
+            item.append(message);
+            if (detail) {
+                const value = document.createElement("span");
+                value.className = "device-alert-value";
+                value.textContent = detail;
+                item.append(value);
+            }
+            return item;
+        });
+
+        panel.querySelector(".device-alert-list").replaceChildren(...items);
+        lastRendered = key;
+    }
+
+    async function refreshAlerts() {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4500);
+
+        try {
+            const response = await fetch("./data/alerts.json", {
+                cache: "no-store",
+                signal: controller.signal
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const data = await response.json();
+            const updated = Date.parse(data?.updated_at);
+            if (!Array.isArray(data?.alerts) || !Number.isFinite(updated)) {
+                throw new Error("Dữ liệu cảnh báo không hợp lệ");
+            }
+            if (Date.now() - updated > 30000) {
+                throw new Error("Dữ liệu cảnh báo đã quá 30 giây");
+            }
+
+            const rows = [];
+            for (const alert of data.alerts) {
+                if (!alert || (alert.status && alert.status !== "ACTIVE")) continue;
+
+                const name = String(alert.device_name ?? "").trim();
+                const device = alert.device_key || keysByName.get(name.toLowerCase());
+                if (!showAll && device !== selectedDevice) continue;
+
+                const type = String(alert.alert_type ?? "");
+                const message = String(alert.message || type || "Cảnh báo thiết bị");
+                const label = name || deviceNames.get(device) || "";
+                const owner = showAll && label && !message.toLowerCase().includes(label.toLowerCase())
+                    ? label
+                    : "";
+                rows.push({
+                    level: alert.severity === "danger" ? "danger" : "warning",
+                    owner,
+                    message,
+                    detail: alertDetail(alert, type)
+                });
+            }
+
+            render(rows.length ? rows : [
+                { level: "ok", message: "Không có cảnh báo đang mở." }
+            ]);
+        } catch (error) {
+            const message = error.name === "AbortError"
+                ? "Hết thời gian chờ dữ liệu cảnh báo."
+                : `Không đọc được cảnh báo. ${error.message}`;
+            render([{ level: "warning", message }]);
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
+
+    refreshAlerts();
+    setInterval(refreshAlerts, 5000);
+})();
+</script>
+
+<script src="http://192.168.10.10:5000/api/chat/widget.js" defer></script>
+
+<script>
+(() => {
+    const section = document.querySelector("[data-resource-device]");
+    if (!section) return;
+
+    const status = section.querySelector("[data-resource-status]");
+    if (typeof Chart === "undefined") {
+        status.textContent = "Không tải được Chart.js.";
+        return;
+    }
+
+    const minutes = 5;
+    const windowMs = minutes * 60 * 1000;
+    const url = new URL(window.location.origin);
+    url.port = "5000";
+    url.pathname = `/api/history/network-resources/${section.dataset.resourceDevice}`;
+    url.searchParams.set("minutes", minutes);
+
+    const formatter = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
+    const percent = value => value === null ? "—" : formatter.format(value) + "%";
+    const valid = value => Number.isFinite(value) && value >= 0 && value <= 100;
+    const clockOptions = {
+        timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    };
+    const axisTime = new Intl.DateTimeFormat("vi-VN", clockOptions);
+    const sampleTime = new Intl.DateTimeFormat("vi-VN", { ...clockOptions, second: "2-digit" });
+    const cpuChart = new Chart(section.querySelector("[data-resource-cpu]"), {
+        type: "line",
+        data: {
+            datasets: [{
+                label: "CPU sử dụng",
+                data: [],
+                borderColor: "#2563eb",
+                backgroundColor: "rgba(37, 99, 235, 0.10)",
+                borderWidth: 2,
+                pointRadius: 1.5,
+                pointHoverRadius: 4,
+                fill: true,
+                spanGaps: false,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            parsing: false,
+            scales: {
+                x: {
+                    type: "linear",
+                    ticks: { count: 6, maxRotation: 0, callback: value => axisTime.format(value) },
+                },
+                y: { min: 0, suggestedMax: 5, ticks: { callback: value => percent(value) } },
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        title: items => items.length ? sampleTime.format(items[0].parsed.x) : "",
+                        label: item => "CPU sử dụng " + percent(item.parsed.y),
+                    },
+                },
+            },
+        },
+    });
+    const ramChart = new Chart(section.querySelector("[data-resource-ram]"), {
+        type: "doughnut",
+        data: {
+            labels: ["Đã dùng", "Còn trống"],
+            datasets: [{
+                data: [],
+                backgroundColor: ["#a74b08", "#bac7d6"],
+                borderWidth: 0,
+            }],
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            cutout: "72%",
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: item => item.label + " " + percent(item.raw) } },
+            },
+        },
+    });
+    const ramValue = section.querySelector("[data-ram-value]");
+    const ramUsed = section.querySelector("[data-ram-used]");
+    const ramFree = section.querySelector("[data-ram-free]");
+
+    function render(rows) {
+        const end = Date.now();
+        cpuChart.options.scales.x.min = end - windowMs;
+        cpuChart.options.scales.x.max = end;
+        const points = [];
+        for (const row of rows) {
+            const x = Date.parse(row.recorded_at.replace(" ", "T") + "+07:00");
+            if (!Number.isFinite(x)) continue;
+            const previous = points.at(-1);
+            if (previous && x - previous.x > 15000) {
+                points.push({ x: previous.x + 1, y: null });
+            }
+            points.push({ x, y: valid(row.cpu_pct) ? row.cpu_pct : null });
+        }
+        cpuChart.data.datasets[0].data = points;
+        cpuChart.update("none");
+
+        const values = rows.map(row => row.ram_pct).filter(valid);
+        const used = values.length
+            ? Math.round(10 * values.reduce((total, value) => total + value, 0) / values.length) / 10
+            : null;
+        const free = used === null ? null : 100 - used;
+        ramChart.data.datasets[0].data = used === null ? [] : [used, free];
+        ramValue.textContent = ramUsed.textContent = percent(used);
+        ramFree.textContent = percent(free);
+        ramChart.update("none");
+
+        return { cpu: points.some(point => point.y !== null), ram: used !== null };
+    }
+
+    let loading = false;
+    async function load() {
+        if (loading) return;
+        loading = true;
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 7000);
+        try {
+            const response = await fetch(url, { cache: "no-store", signal: controller.signal });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const rows = await response.json();
+            if (!Array.isArray(rows)) throw new Error("Dữ liệu API không hợp lệ");
+
+            const available = render(rows);
+            const missing = [];
+            if (!available.cpu) missing.push("CPU");
+            if (!available.ram) missing.push("RAM");
+            status.textContent = missing.length ? `Chưa có dữ liệu ${missing.join(" và ")} trong 5 phút gần nhất.` : "";
+            status.hidden = !status.textContent;
+        } catch (error) {
+            render([]);
+            const detail = error.name === "AbortError" ? "hết thời gian chờ" : error.message;
+            status.hidden = false;
+            status.textContent = `Chưa đọc được lịch sử CPU/RAM (${detail}).`;
+        } finally {
+            window.clearTimeout(timer);
+            loading = false;
+        }
+    }
+
+    load();
+    window.setInterval(load, 5000);
+})();
+</script>
+</body>
+
+</html>

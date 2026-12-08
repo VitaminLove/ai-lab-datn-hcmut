@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI LAB MANAGER</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5f8;
+            color: #172232;
+        }
+
+        header {
+            background: #172232;
+            color: white;
+            padding: 28px 40px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 38px;
+        }
+
+        header p {
+            margin: 10px 0 0;
+            color: #cbd4df;
+            font-size: 17px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: auto;
+            padding: 35px;
+        }
+
+        .title {
+            margin: 0 0 22px;
+            font-size: 27px;
+        }
+
+        .devices {
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+
+            gap: 22px;
+        }
+
+        .device {
+            background: white;
+            border-radius: 16px;
+            padding: 26px;
+
+            box-shadow:
+                0 4px 14px rgba(0,0,0,0.07);
+
+            cursor: pointer;
+
+            transition:
+                transform 0.2s,
+                box-shadow 0.2s;
+        }
+
+        .device:hover {
+            transform: translateY(-5px);
+
+            box-shadow:
+                0 10px 24px rgba(0,0,0,0.12);
+        }
+
+        .device h2 {
+            margin: 0 0 20px;
+            font-size: 25px;
+        }
+
+        .device p {
+            margin: 10px 0;
+        }
+
+        .online {
+            color: #008b32;
+            font-weight: bold;
+        }
+
+        .offline {
+            color: #e00000;
+            font-weight: bold;
+        }
+
+        .old {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .small {
+            color: #6f7c8d;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+
+        .device-alert-panel h2 {
+            margin: 0 0 14px;
+        }
+
+        .device-alert-list {
+            display: grid;
+            gap: 8px;
+            max-height: 19rem;
+            overflow: auto;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .device-alert-item {
+            min-width: 0;
+            padding: 9px 11px;
+            border-left: 4px solid #7e8da1;
+            border-radius: 6px;
+            background: #f6f8fa;
+            color: #263548;
+            font-size: 14px;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+
+        .device-alert-item--danger {
+            border-left-color: #c82535;
+            background: #fff3f4;
+        }
+
+        .device-alert-item--warning {
+            border-left-color: #b9660b;
+            background: #fff7e8;
+        }
+
+        .device-alert-item--ok {
+            border-left-color: #25834b;
+        }
+
+        .device-alert-value {
+            display: block;
+            margin-top: 3px;
+            color: #42546a;
+            font-size: 12px;
+        }
+
+        .device {
+            min-width: 0;
+        }
+
+        .device h2 a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .device h2 a:hover {
+            text-decoration: underline;
+        }
+
+        .device h2 a:focus-visible {
+            outline: 2px solid #265fa0;
+            outline-offset: 4px;
+            border-radius: 2px;
+        }
+
+        .overview-alerts {
+            margin-top: 30px;
+            padding: 26px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 22px 16px;
+            }
+
+            header {
+                padding: 24px 16px;
+            }
+
+            header h1 {
+                font-size: 30px;
+            }
+
+            .overview-alerts {
+                margin-top: 22px;
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+<header>
+
+    <h1>AI LAB MANAGER</h1>
+
+    <p>
+        Hệ thống giám sát và quản lý phòng máy
+    </p>
+
+</header>
+
+
+<div class="container">
+
+    <h2 class="title">
+        Tổng quan thiết bị
+    </h2>
+
+
+    <div class="devices">
+        <article class="device">
+            <h2><a href="router.html">Router Cisco 1841</a></h2>
+            <div id="routerStatus">Đang tải...</div>
+            <div id="routerInfo"></div>
+        </article>
+
+        <article class="device">
+            <h2><a href="switch.html">Switch Catalyst 2960</a></h2>
+            <div id="switchStatus">Đang tải...</div>
+            <div id="switchInfo"></div>
+        </article>
+
+        <article class="device">
+            <h2><a href="b1.html">Laptop B1</a></h2>
+            <div id="b1Status">Đang tải...</div>
+            <div id="b1Info"></div>
+        </article>
+    </div>
+
+    <section class="overview-alerts device-alert-panel" data-alert-device="all"
+             aria-labelledby="all-alerts-title">
+        <h2 id="all-alerts-title">Cảnh báo chung</h2>
+        <ul class="device-alert-list" aria-live="polite"
+            aria-labelledby="all-alerts-title">
+            <li class="device-alert-item">Đang tải cảnh báo…</li>
+        </ul>
+    </section>
+
+</div>
+
+
+<script>
+
+const API_BASE = `${window.location.protocol}//${window.location.hostname}:5000`;
+
+const DEVICE_MACS = Object.freeze({
+    router: "E8-04-62-DD-DD-10",
+    switch: "00-26-CA-68-48-C0",
+    b1: "30-D0-42-34-E8-28"
+});
+
+function escapeHTML(value) {
+
+    return String(
+        value ?? ""
+    )
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+
+function gioVietNam(timestamp) {
+
+    if (
+        timestamp === null ||
+        timestamp === undefined ||
+        !Number.isFinite(timestamp)
+    ) {
+        return "Không xác định";
+    }
+
+    return new Date(timestamp).toLocaleString(
+        "vi-VN",
+        {
+            timeZone: "Asia/Ho_Chi_Minh",
+            hour12: false,
+
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        }
+    );
+}
+
+
+function formatHistoryDateTime(value) {
+    if (!value) return null;
+    const parts = String(value).trim().split(" ");
+    if (parts.length !== 2) return value;
+    const date = parts[0].split("-");
+    if (date.length !== 3) return value;
+    return `${date[2]}/${date[1]}/${date[0]} ${parts[1]}`;
+}
+
+async function docHistoryLatest(path) {
+    try {
+        const response = await fetch(
+            `${API_BASE}${path}${path.includes("?") ? "&" : "?"}_=${Date.now()}`,
+            { cache: "no-store" }
+        );
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (!Array.isArray(data) || data.length === 0) return null;
+        return formatHistoryDateTime(data[data.length - 1].recorded_at);
+    } catch (error) {
+        console.warn("Không đọc được History API:", path, error);
+        return null;
+    }
+}
+
+
+async function docJSON(file) {
+
+    try {
+
+        const response =
+            await fetch(
+                "./data/" +
+                file +
+                "?t=" +
+                Date.now(),
+
+                {
+                    cache: "no-store"
+                }
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "HTTP " +
+                response.status
+            );
+        }
+
+
+        const data =
+            await response.json();
+
+
+        const modified =
+            response.headers.get(
+                "Last-Modified"
+            );
+
+
+        const modifiedTime =
+            modified
+                ? Date.parse(modified)
+                : NaN;
+
+
+        const age =
+            Number.isFinite(modifiedTime)
+                ? Math.max(
+                    0,
+                    (
+                        Date.now() -
+                        modifiedTime
+                    ) / 1000
+                )
+                : null;
+
+
+        return {
+
+            ok: true,
+
+            data: data,
+
+            age: age,
+
+            updatedAt:
+                Number.isFinite(modifiedTime)
+                    ? modifiedTime
+                    : null
+        };
+
+
+    } catch (error) {
+
+        return {
+
+            ok: false,
+
+            data: null,
+
+            age: null,
+
+            updatedAt: null
+        };
+    }
+}
+
+
+function hienStatus(
+    element,
+    result,
+    statusInside = null
+) {
+
+    if (!result.ok) {
+
+        element.innerHTML =
+            '<span class="offline">● OFFLINE</span>';
+
+        return;
+    }
+
+
+    if (
+        statusInside !== null &&
+        String(statusInside).toUpperCase()
+        !== "ONLINE"
+    ) {
+
+        element.innerHTML =
+            '<span class="offline">● OFFLINE</span>';
+
+        return;
+    }
+
+
+    if (
+        result.age !== null &&
+        result.age > 60
+    ) {
+
+        element.innerHTML =
+            '<span class="offline">● OFFLINE</span>';
+
+        return;
+    }
+
+
+    element.innerHTML =
+        '<span class="online">● ONLINE</span>';
+}
+
+
+async function capNhat() {
+
+    const [
+        router,
+        sw,
+        b1,
+        routerHistoryTime,
+        switchHistoryTime,
+        b1HistoryTime
+    ] = await Promise.all([
+
+        docJSON(
+            "router_data.json"
+        ),
+
+        docJSON(
+            "switch_data.json"
+        ),
+
+        docJSON(
+            "b1_data.json"
+        ),
+
+        docHistoryLatest(
+            "/api/history/router?interface=Fa0%2F0&limit=1"
+        ),
+
+        docHistoryLatest(
+            "/api/history/switch?port=Fa0%2F1&limit=1"
+        ),
+
+        docHistoryLatest(
+            "/api/history/b1?limit=1"
+        )
+
+    ]);
+
+
+    hienStatus(
+        document.getElementById(
+            "routerStatus"
+        ),
+        router
+    );
+
+
+    if (router.ok) {
+
+        document.getElementById(
+            "routerInfo"
+        ).innerHTML = `
+
+            <p>
+                <b>IP:</b>
+                ${escapeHTML(
+                    router.data.ManagementIP || "-"
+                )}
+            </p>
+
+            <p>
+                <b>MAC:</b>
+                ${DEVICE_MACS.router}
+            </p>
+
+            <p class="small">
+
+                Cập nhật lúc:
+                ${routerHistoryTime || gioVietNam(router.updatedAt)}
+
+            </p>
+        `;
+    }
+
+
+    hienStatus(
+        document.getElementById(
+            "switchStatus"
+        ),
+        sw
+    );
+
+
+    if (sw.ok) {
+
+        document.getElementById(
+            "switchInfo"
+        ).innerHTML = `
+
+            <p>
+                <b>IP:</b>
+                192.168.10.2
+            </p>
+
+            <p>
+                <b>MAC:</b>
+                ${DEVICE_MACS.switch}
+            </p>
+
+            <p class="small">
+
+                Cập nhật lúc:
+                ${switchHistoryTime || gioVietNam(sw.updatedAt)}
+
+            </p>
+        `;
+    }
+
+
+    hienStatus(
+        document.getElementById(
+            "b1Status"
+        ),
+        b1,
+        b1.ok
+            ? b1.data.status
+            : null
+    );
+
+
+    if (b1.ok) {
+
+        document.getElementById(
+            "b1Info"
+        ).innerHTML = `
+
+            <p>
+                <b>IP:</b>
+                ${escapeHTML(
+                    b1.data.ip ||
+                    "192.168.10.20"
+                )}
+            </p>
+
+            <p>
+                <b>MAC:</b>
+                ${DEVICE_MACS.b1}
+            </p>
+
+            <p class="small">
+
+                Cập nhật lúc:
+                ${b1HistoryTime || gioVietNam(b1.updatedAt)}
+
+            </p>
+        `;
+    }
+}
+
+
+
+for (const card of document.querySelectorAll(".device")) {
+    const link = card.querySelector("h2 a");
+    card.addEventListener("click", event => {
+        if (!event.target.closest("a")) link.click();
+    });
+}
+
+capNhat();
+
+
+setInterval(
+    capNhat,
+    5000
+);
+
+</script>
+
+
+<script>
+// Cảnh báo đang mở do Trigger Engine xuất cho dashboard.
+(() => {
+    const panel = document.querySelector("[data-alert-device]");
+    const selectedDevice = panel.dataset.alertDevice;
+    const showAll = selectedDevice === "all";
+    const deviceNames = new Map([
+        ["router", "Router Cisco 1841"],
+        ["switch", "Switch Catalyst 2960"],
+        ["b1", "Laptop B1"]
+    ]);
+    const keysByName = new Map(
+        [...deviceNames].map(([key, name]) => [name.toLowerCase(), key])
+    );
+    const percentTypes = new Set(["CPU_HIGH", "RAM_HIGH", "DISK_HIGH"]);
+    const numberFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+    let lastRendered = "";
+
+    function alertDetail(alert, type) {
+        const value = alert.current_value;
+        const limit = alert.threshold_value;
+        if (!Number.isFinite(value)) return "";
+
+        let unit;
+        if (percentTypes.has(type) || type.startsWith("BANDWIDTH_HIGH:")) {
+            unit = "%";
+        } else if (type === "TEMP_HIGH") {
+            unit = " °C";
+        } else {
+            return "";
+        }
+
+        const current = numberFormat.format(value) + unit;
+        return Number.isFinite(limit)
+            ? `${current} · Ngưỡng ${numberFormat.format(limit)}${unit}`
+            : current;
+    }
+
+    function render(rows) {
+        const key = JSON.stringify(rows);
+        if (lastRendered === key) return;
+
+        const items = rows.map(({ level, owner, message, detail }) => {
+            const item = document.createElement("li");
+            item.className = `device-alert-item device-alert-item--${level}`;
+            if (owner) {
+                const label = document.createElement("strong");
+                label.textContent = owner;
+                item.append(label, " · ");
+            }
+            item.append(message);
+            if (detail) {
+                const value = document.createElement("span");
+                value.className = "device-alert-value";
+                value.textContent = detail;
+                item.append(value);
+            }
+            return item;
+        });
+
+        panel.querySelector(".device-alert-list").replaceChildren(...items);
+        lastRendered = key;
+    }
+
+    async function refreshAlerts() {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4500);
+
+        try {
+            const response = await fetch("./data/alerts.json", {
+                cache: "no-store",
+                signal: controller.signal
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const data = await response.json();
+            const updated = Date.parse(data?.updated_at);
+            if (!Array.isArray(data?.alerts) || !Number.isFinite(updated)) {
+                throw new Error("Dữ liệu cảnh báo không hợp lệ");
+            }
+            if (Date.now() - updated > 30000) {
+                throw new Error("Dữ liệu cảnh báo đã quá 30 giây");
+            }
+
+            const rows = [];
+            for (const alert of data.alerts) {
+                if (!alert || (alert.status && alert.status !== "ACTIVE")) continue;
+
+                const name = String(alert.device_name ?? "").trim();
+                const device = alert.device_key || keysByName.get(name.toLowerCase());
+                if (!showAll && device !== selectedDevice) continue;
+
+                const type = String(alert.alert_type ?? "");
+                const message = String(alert.message || type || "Cảnh báo thiết bị");
+                const label = name || deviceNames.get(device) || "";
+                const owner = showAll && label && !message.toLowerCase().includes(label.toLowerCase())
+                    ? label
+                    : "";
+                rows.push({
+                    level: alert.severity === "danger" ? "danger" : "warning",
+                    owner,
+                    message,
+                    detail: alertDetail(alert, type)
+                });
+            }
+
+            render(rows.length ? rows : [
+                { level: "ok", message: "Không có cảnh báo đang mở." }
+            ]);
+        } catch (error) {
+            const message = error.name === "AbortError"
+                ? "Hết thời gian chờ dữ liệu cảnh báo."
+                : `Không đọc được cảnh báo. ${error.message}`;
+            render([{ level: "warning", message }]);
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
+
+    refreshAlerts();
+    setInterval(refreshAlerts, 5000);
+})();
+</script>
+
+<script src="http://192.168.10.10:5000/api/chat/widget.js" defer></script>
+
+</body>
+
+</html>
