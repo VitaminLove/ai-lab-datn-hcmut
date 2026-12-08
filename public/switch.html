@@ -262,7 +262,7 @@
 </div>
 <script>
 const SWITCH_MAC = "00-26-CA-68-48-C0";
-const API_BASE = `${window.location.protocol}//${window.location.hostname}:5000`;
+const API_BASE = "/live";
 const REALTIME_REFRESH_MS = 5000;
 const HISTORY_REFRESH_MS = 5000;
 let switchSyncedTime = "-";
@@ -286,7 +286,7 @@ function layPorts(data) {
 }
 async function docJSON() {
     try {
-        const response = await fetch(`./data/switch_data.json?t=${Date.now()}`, { cache: "no-store" });
+        const response = await fetch(`/live/data//switch_data.json?t=${Date.now()}`, { cache: "no-store" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         const modified = response.headers.get("Last-Modified");
@@ -551,7 +551,7 @@ initializeHistory();
         const timeout = setTimeout(() => controller.abort(), 4500);
 
         try {
-            const response = await fetch("./data/alerts.json", {
+            const response = await fetch("/live/data/alerts.json", {
                 cache: "no-store",
                 signal: controller.signal
             });
@@ -622,8 +622,7 @@ initializeHistory();
     const minutes = 5;
     const windowMs = minutes * 60 * 1000;
     const url = new URL(window.location.origin);
-    url.port = "5000";
-    url.pathname = `/api/history/network-resources/${section.dataset.resourceDevice}`;
+    url.pathname = `/live/api/history/network-resources/${section.dataset.resourceDevice}`;
     url.searchParams.set("minutes", minutes);
 
     const formatter = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
